@@ -512,33 +512,42 @@ export const extended = defineProfile({
 						}
 					}
 
-					if (line.item.classification?.className) {
-						const designatedProductClassification = findNode(
-							`BT-158-00[${i}]`,
-							specifiedTradeProduct,
-							(node) =>
-								node.node.nodeName === "ram:DesignatedProductClassification",
-							(fragment) => {
-								const designatedProductClassification = fragment.ele(
-									"ram:DesignatedProductClassification",
-								);
-								const refNode =
-									findNode(
-										`BT-159-00[${i}]`,
-										specifiedTradeProduct,
-										(node) => node.node.nodeName === "ram:OriginTradeCountry",
-									)?.node ?? null;
-								specifiedTradeProduct.node.insertBefore(
-									designatedProductClassification.node,
-									refNode,
-								);
-								return designatedProductClassification;
-							},
-						);
+					if (line.item.classification?.length) {
+						for (let j = 0; j < line.item.classification.length; j++) {
+							const classification = line.item.classification[j];
+							if (!classification?.className) continue;
 
-						designatedProductClassification
-							.ele("ram:ClassName")
-							.txt(line.item.classification.className);
+							const designatedProductClassification =
+								getCachedNode(`BT-158-00[${i}][${j}]`) ??
+								findNode(
+									`BT-158-00[${i}][${j}]`,
+									specifiedTradeProduct,
+									(node) =>
+										node.node.nodeName ===
+										"ram:DesignatedProductClassification",
+									(fragment) => {
+										const designatedProductClassification = fragment.ele(
+											"ram:DesignatedProductClassification",
+										);
+										const refNode =
+											findNode(
+												`BT-159-00[${i}]`,
+												specifiedTradeProduct,
+												(node) =>
+													node.node.nodeName === "ram:OriginTradeCountry",
+											)?.node ?? null;
+										specifiedTradeProduct.node.insertBefore(
+											designatedProductClassification.node,
+											refNode,
+										);
+										return designatedProductClassification;
+									},
+								);
+
+							designatedProductClassification
+								.ele("ram:ClassName")
+								.txt(classification.className);
+						}
 					}
 
 					if (line.item.instances?.length && line.item.instances.length > 0) {

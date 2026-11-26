@@ -10,6 +10,7 @@ import { electronicAddressData } from "@node-zugferd-test/test-utils/en-16931/va
 import { intraCommunitySuppliesData } from "@node-zugferd-test/test-utils/en-16931/valid/intra-community-supplies.js";
 import { invoiceCorrectionData } from "@node-zugferd-test/test-utils/en-16931/valid/invoice-correction.js";
 import { invoiceTransferData } from "@node-zugferd-test/test-utils/en-16931/valid/invoice-transfer.js";
+import { itemClassificationData } from "@node-zugferd-test/test-utils/en-16931/valid/item-classification.js";
 import { liabilityInsuranceInsuranceTaxData } from "@node-zugferd-test/test-utils/en-16931/valid/liability-insurance-insurance-tax.js";
 import { motorInsuranceGrossPricesData } from "@node-zugferd-test/test-utils/en-16931/valid/motor-insurance-gross-prices.js";
 import { partialInvoice1Data } from "@node-zugferd-test/test-utils/en-16931/valid/partial-invoice-1.js";
@@ -32,6 +33,7 @@ import { invoicer } from "./invoicer.js";
 
 const invoices = [
 	{ label: "Invoice transfer", data: invoiceTransferData },
+	{ label: "Item classification", data: itemClassificationData },
 	{ label: "Travel expense report", data: travelExpenseReportData },
 	{
 		label: "Tax rate applicable property insurance",

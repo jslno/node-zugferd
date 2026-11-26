@@ -236,16 +236,17 @@ describe("basic business rules", () => {
 		await expect(check(globalId)).rejects.toMatchObject({ cause: "BR-64" });
 
 		const classification = validInvoice();
-		classification.transaction.line[0].item.classification = {
-			classCode: [{ value: "12345678" }],
-		};
+		classification.transaction.line[0].item.classification = [
+			{ classCode: { value: "12345678" } },
+		];
 		await expect(check(classification)).rejects.toMatchObject({
 			cause: "BR-65",
 		});
 
-		classification.transaction.line[0].item.classification.classCode = [
-			{ value: "12345678", schemeId: "TST" },
-		];
+		classification.transaction.line[0].item.classification[0].classCode = {
+			value: "12345678",
+			schemeId: "TST",
+		};
 		await expect(check(classification)).resolves.toBeUndefined();
 	});
 

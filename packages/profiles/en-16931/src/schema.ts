@@ -86,26 +86,28 @@ export const schema = defineProfileSchema(
 											),
 											classification: pipe(
 												nullish(
-													object({
-														classCode: pipe(
-															nullish(
-																array(
+													array(
+														object({
+															classCode: pipe(
+																nullish(
 																	identifier({
 																		requireSchemeId: "always",
 																		requireSchemeVersion: "optional",
 																	}),
 																),
+																metadata({
+																	id: ["BT-158", "BT-158-1", "BT-158-2"],
+																	xpath:
+																		"/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedTradeProduct/ram:DesignatedProductClassification/ram:ClassCode",
+																}),
 															),
-															metadata({
-																id: ["BT-158", "BT-158-1", "BT-158-2"],
-																xpath:
-																	"/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedTradeProduct/ram:DesignatedProductClassification/ram:ClassCode",
-															}),
-														),
-													}),
+														}),
+													),
 												),
 												metadata({
 													id: "BT-158-00",
+													xpath:
+														"/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedTradeProduct/ram:DesignatedProductClassification",
 												}),
 											),
 											originTradeCountry: pipe(

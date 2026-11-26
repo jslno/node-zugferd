@@ -46,16 +46,16 @@ export const originCountryCustomsTariffHS_UNSPSC_TST_eClass_STQData: typeof exte
 						buyerAssignedId: "AG A987654",
 						name: "Artikel A",
 						description: "Artikel speziell für XXX",
-						classification: {
-							classCode: [
-								{
+						classification: [
+							{
+								classCode: {
 									value: "23456789123",
 									schemeId: "HS",
 									schemeVersion: "2022",
 								},
-							],
-							className: "Zolltarifnummer",
-						},
+								className: "Zolltarifnummer",
+							},
+						],
 						originTradeCountry: "DE",
 					},
 					priceDetails: {
@@ -133,16 +133,16 @@ export const originCountryCustomsTariffHS_UNSPSC_TST_eClass_STQData: typeof exte
 						sellerAssignedId: "B987654",
 						name: "Artikel B",
 						description: "Artikel speziell für XXX",
-						classification: {
-							classCode: [
-								{
+						classification: [
+							{
+								classCode: {
 									value: "98765432109",
 									schemeId: "TST",
 									schemeVersion: "230701",
 								},
-							],
-							className: "UNSPSC",
-						},
+								className: "UNSPSC",
+							},
+						],
 						originTradeCountry: "DE",
 					},
 					priceDetails: {
@@ -210,16 +210,16 @@ export const originCountryCustomsTariffHS_UNSPSC_TST_eClass_STQData: typeof exte
 						sellerAssignedId: "C987654",
 						name: "Artikel C",
 						description: "Artikel speziell für XXX",
-						classification: {
-							classCode: [
-								{
+						classification: [
+							{
+								classCode: {
 									value: "12-34-56-78",
 									schemeId: "STQ",
 									schemeVersion: "10.1",
 								},
-							],
-							className: "eCl@ss",
-						},
+								className: "eCl@ss",
+							},
+						],
 						originTradeCountry: "DE",
 					},
 					priceDetails: {
@@ -287,16 +287,16 @@ export const originCountryCustomsTariffHS_UNSPSC_TST_eClass_STQData: typeof exte
 						sellerAssignedId: "D987654",
 						name: "Artikel D",
 						description: "Artikel speziell für XXX",
-						classification: {
-							classCode: [
-								{
+						classification: [
+							{
+								classCode: {
 									value: "234567891",
 									schemeId: "HS",
 									schemeVersion: "2022",
 								},
-							],
-							className: "Zolltarifnummer",
-						},
+								className: "Zolltarifnummer",
+							},
+						],
 						originTradeCountry: "DE",
 					},
 					priceDetails: {
@@ -365,15 +365,15 @@ export const originCountryCustomsTariffHS_UNSPSC_TST_eClass_STQData: typeof exte
 						buyerAssignedId: "AG E987654",
 						name: "Artikel E",
 						description: "Artikel speziell für XXX",
-						classification: {
-							classCode: [
-								{
+						classification: [
+							{
+								classCode: {
 									value: "654321987654",
 									schemeId: "HS",
 									schemeVersion: "2022",
 								},
-							],
-						},
+							},
+						],
 						originTradeCountry: "DE",
 					},
 					priceDetails: {
@@ -441,16 +441,16 @@ export const originCountryCustomsTariffHS_UNSPSC_TST_eClass_STQData: typeof exte
 						sellerAssignedId: "F987654",
 						name: "Artikel F",
 						description: "Artikel speziell für XXX",
-						classification: {
-							classCode: [
-								{
+						classification: [
+							{
+								classCode: {
 									value: "234567891",
 									schemeId: "HS",
 									schemeVersion: "2022",
 								},
-							],
-							className: "Zolltarifnummer",
-						},
+								className: "Zolltarifnummer",
+							},
+						],
 						originTradeCountry: "DE",
 					},
 					priceDetails: {
