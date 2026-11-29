@@ -4,6 +4,20 @@
 	"main": "src/index.ts",
 	"compatibility_date": "2026-11-18",
 	"compatibility_flags": ["nodejs_compat"],
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "ISSUE_CLAIMS",
+				"class_name": "IssueClaim"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["IssueClaim"]
+		}
+	],
 	"vars": {
 		"CONFIDENCE_THRESHOLD": "0.85",
 		"ALLOWED_SENDERS": "info@awv-net.de",

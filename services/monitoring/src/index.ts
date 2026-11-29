@@ -8,6 +8,8 @@ import {
 	parseEmailsFromHeader,
 } from "./lib/mail";
 
+export { IssueClaim } from "./lib/claims";
+
 export type EmailJobsQueuePayload = {
 	messageId: string;
 	from: string;

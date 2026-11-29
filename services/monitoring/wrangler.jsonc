@@ -15,6 +15,20 @@
 	"ai": {
 		"binding": "AI"
 	},
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "ISSUE_CLAIMS",
+				"class_name": "IssueClaim"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": ["IssueClaim"]
+		}
+	],
 	"queues": {
 		"producers": [
 			{

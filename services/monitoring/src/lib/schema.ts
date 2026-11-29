@@ -5,7 +5,7 @@ export const updateSchema = z.object({
 	confidence: z.number().min(0).max(1),
 	zugferdVersion: z.string().nullable(),
 	facturXVersion: z.string().nullable(),
-	releaseDate: z.iso.date(),
+	releaseDate: z.iso.date().nullable(),
 	summary: z.object({
 		title: z.string(),
 		description: z.string(),
