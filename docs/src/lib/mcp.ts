@@ -13,17 +13,17 @@ export const mcpHandler = createMcpHandler(() => {
 			version: NODE_ZUGFERD_VERSION,
 			icons: [
 				{
-					src: "https://node-zugferd.jsolano.de/icon/dark.png",
+					src: "https://node-zugferd.com/icon/dark.png",
 					mimeType: "image/png",
 					theme: "dark",
 				},
 				{
-					src: "https://node-zugferd.jsolano.de/icon/light.png",
+					src: "https://node-zugferd.com/icon/light.png",
 					mimeType: "image/png",
 					theme: "light",
 				},
 			],
-			websiteUrl: "https://node-zugferd.jsolano.de",
+			websiteUrl: "https://node-zugferd.com",
 		},
 		// the tools never change, a stream to watch them would hold a serverless function open
 		{ capabilities: { tools: { listChanged: false } } },

@@ -29,7 +29,7 @@ This gives developers the building blocks to implement ZUGFeRD and Factur-X supp
 npx @node-zugferd/cli@latest init
 ```
 
-Read the [node-zugferd Installation](https://node-zugferd.jsolano.de/docs/installation) guide to learn more.
+Read the [node-zugferd Installation](https://node-zugferd.com/docs/installation) guide to learn more.
 
 ### Profiles
 
@@ -37,17 +37,17 @@ node-zugferd provides the following profiles:
 
 #### ZUGFeRD/Factur-X (CII):
 
-- [**Minimum**](https://node-zugferd.jsolano.de/docs/profiles/minimum)
-- [**Basic WL**](https://node-zugferd.jsolano.de/docs/profiles/basic-wl)
-- [**Basic**](https://node-zugferd.jsolano.de/docs/profiles/basic)
-- [**EN 16931**](https://node-zugferd.jsolano.de/docs/profiles/en-16931)
-- [**Extended**](https://node-zugferd.jsolano.de/docs/profiles/extended)
-- [**XRechnung**](https://node-zugferd.jsolano.de/docs/profiles/xrechnung)
+- [**Minimum**](https://node-zugferd.com/docs/profiles/minimum)
+- [**Basic WL**](https://node-zugferd.com/docs/profiles/basic-wl)
+- [**Basic**](https://node-zugferd.com/docs/profiles/basic)
+- [**EN 16931**](https://node-zugferd.com/docs/profiles/en-16931)
+- [**Extended**](https://node-zugferd.com/docs/profiles/extended)
+- [**XRechnung**](https://node-zugferd.com/docs/profiles/xrechnung)
 
 #### Order-X:
 
-- [**Basic**](https://node-zugferd.jsolano.de/docs/profiles/order-x-basic)
-- [**Comfort**](https://node-zugferd.jsolano.de/docs/profiles/order-x)
+- [**Basic**](https://node-zugferd.com/docs/profiles/order-x-basic)
+- [**Comfort**](https://node-zugferd.com/docs/profiles/order-x)
 
 ## Contributing
 

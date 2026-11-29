@@ -6,7 +6,7 @@
     "url": "git+https://github.com/jslno/node-zugferd.git",
     "directory": "packages/magic-bytes"
   },
-  "homepage": "https://node-zugferd.jsolano.de/docs/plugins/magic-bytes",
+  "homepage": "https://node-zugferd.com/docs/plugins/magic-bytes",
   "type": "module",
   "license": "MIT",
   "main": "dist/index.mjs",

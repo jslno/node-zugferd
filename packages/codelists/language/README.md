@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-language
 
 ## Documentation
 
-For more information, please refer to the [Language Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/language).
+For more information, please refer to the [Language Codelist documentation](https://node-zugferd.com/docs/codelists/language).
 
 ## License
 

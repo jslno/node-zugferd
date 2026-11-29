@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-characteristic
 
 ## Documentation
 
-For more information, please refer to the [Characteristic Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/characteristic).
+For more information, please refer to the [Characteristic Codelist documentation](https://node-zugferd.com/docs/codelists/characteristic).
 
 ## License
 

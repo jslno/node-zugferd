@@ -1,6 +1,6 @@
 # node-zugferd Core
 
-Core utilities and types for [node-zugferd](https://node-zugferd.jsolano.de).
+Core utilities and types for [node-zugferd](https://node-zugferd.com).
 
 ### Installation
 

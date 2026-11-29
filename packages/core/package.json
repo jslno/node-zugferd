@@ -6,7 +6,7 @@
     "url": "git+https://github.com/jslno/node-zugferd.git",
     "directory": "packages/core"
   },
-  "homepage": "https://node-zugferd.jsolano.de/api-reference/@node-zugferd/core",
+  "homepage": "https://node-zugferd.com/api-reference/@node-zugferd/core",
   "type": "module",
   "types": "dist/index.d.mts",
   "license": "MIT",

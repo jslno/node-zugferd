@@ -10,7 +10,7 @@ npm install @node-zugferd/traffiqx
 
 ### Documentation
 
-For more information, please refer to the [TRAFFIQX® Plugin documentation](https://node-zugferd.jsolano.de/docs/plugins/traffiqx).
+For more information, please refer to the [TRAFFIQX® Plugin documentation](https://node-zugferd.com/docs/plugins/traffiqx).
 
 ## License
 

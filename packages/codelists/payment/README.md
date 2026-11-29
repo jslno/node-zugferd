@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-payment
 
 ## Documentation
 
-For more information, please refer to the [Payment Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/payment).
+For more information, please refer to the [Payment Codelist documentation](https://node-zugferd.com/docs/codelists/payment).
 
 ## License
 

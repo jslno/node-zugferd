@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-allowance
 
 ## Documentation
 
-For more information, please refer to the [Allowance Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/allowance).
+For more information, please refer to the [Allowance Codelist documentation](https://node-zugferd.com/docs/codelists/allowance).
 
 ## License
 

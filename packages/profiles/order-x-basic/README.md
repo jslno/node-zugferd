@@ -14,7 +14,7 @@ npm install @node-zugferd/order-x-basic
 
 ### Documentation
 
-For more information, please refer to the [Order-X Basic Profile documentation](https://node-zugferd.jsolano.de/docs/profiles/order-x-basic).
+For more information, please refer to the [Order-X Basic Profile documentation](https://node-zugferd.com/docs/profiles/order-x-basic).
 
 ## License
 

@@ -4,7 +4,7 @@ Helpers for building PDF invoice templates with layout primitives, text, tables,
 
 ### Prerequisites
 
-Requires the [Templates Plugin](https://node-zugferd.jsolano.de/docs/plugins/templates) to be set-up.
+Requires the [Templates Plugin](https://node-zugferd.com/docs/plugins/templates) to be set-up.
 
 ### Installation
 
@@ -14,7 +14,7 @@ npm install @node-zugferd/pdf-template
 
 ### Documentation
 
-For more information, please refer to the [Templates Plugin documentation](https://node-zugferd.jsolano.de/docs/plugins/templates).
+For more information, please refer to the [Templates Plugin documentation](https://node-zugferd.com/docs/plugins/templates).
 
 ## License
 
