@@ -58,7 +58,15 @@ const normalizeOptions = (options: ParserOptions | undefined) => {
 						await (xsdPlugin.actions?.(ctx.context) as any)?.xsd?.validate?.(
 							ctx.profile.id,
 							getXml(),
-							ctx.context,
+						);
+					}
+				}
+				if (ctx.context.hasPlugin("sch")) {
+					const schPlugin = ctx.context.getPlugin("sch");
+					if (schPlugin && schPlugin.options?.autoRun !== false) {
+						await (schPlugin.actions?.(ctx.context) as any)?.sch?.validate?.(
+							ctx.profile.id,
+							getXml(),
 						);
 					}
 				}
@@ -67,7 +75,7 @@ const normalizeOptions = (options: ParserOptions | undefined) => {
 					if (mustangPlugin && mustangPlugin.options?.autoRun !== false) {
 						await (
 							mustangPlugin.actions?.(ctx.context) as any
-						)?.mustang?.validate?.(ctx.profile.id, getXml(), ctx.context);
+						)?.mustang?.validate?.(ctx.profile.id, getXml());
 					}
 				}
 				return options?.hooks?.beforeParse?.(ctx);
