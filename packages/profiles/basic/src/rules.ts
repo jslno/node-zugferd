@@ -218,15 +218,17 @@ function checkLine(line: unknown, ctx: Ctx): void {
 		"The Item standard identifier (BT-157) shall have a Scheme identifier.",
 		ctx,
 	);
-	for (const classCode of items(
-		readPath(line, ["item", "classification", "classCode"]),
+	for (const classification of items(
+		readPath(line, ["item", "classification"]),
 	)) {
-		requireScheme(
-			classCode,
-			"BR-65",
-			"The Item classification identifier (BT-158) shall have a Scheme identifier.",
-			ctx,
-		);
+		for (const classCode of items(readPath(classification, ["classCode"]))) {
+			requireScheme(
+				classCode,
+				"BR-65",
+				"The Item classification identifier (BT-158) shall have a Scheme identifier.",
+				ctx,
+			);
+		}
 	}
 	if (ctx.profile.id !== "extended" && lineCategories(line).length === 0) {
 		fail(

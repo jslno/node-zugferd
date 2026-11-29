@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-untdid-4055
 
 ## Documentation
 
-For more information, please refer to the [UNTDID 4055 Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/untdid-4055).
+For more information, please refer to the [UNTDID 4055 Codelist documentation](https://node-zugferd.com/docs/codelists/untdid-4055).
 
 ## License
 

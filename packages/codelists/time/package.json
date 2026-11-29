@@ -6,7 +6,7 @@
     "url": "git+https://github.com/jslno/node-zugferd.git",
     "directory": "packages/codelists/time"
   },
-  "homepage": "https://node-zugferd.jsolano.de/docs/codelists/time",
+  "homepage": "https://node-zugferd.com/docs/codelists/time",
   "type": "module",
   "license": "MIT",
   "main": "dist/index.mjs",

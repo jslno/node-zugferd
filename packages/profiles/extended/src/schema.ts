@@ -299,19 +299,23 @@ const transaction = pipeAsync(
 								),
 								classification: pipe(
 									nullish(
-										object({
-											className: pipe(
-												nullish(text()),
-												metadata({
-													id: "BT-X-13",
-													xpath:
-														"/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedTradeProduct/ram:DesignatedProductClassification/ram:ClassName",
-												}),
-											),
-										}),
+										array(
+											object({
+												className: pipe(
+													nullish(text()),
+													metadata({
+														id: "BT-X-13",
+														xpath:
+															"/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedTradeProduct/ram:DesignatedProductClassification/ram:ClassName",
+													}),
+												),
+											}),
+										),
 									),
 									metadata({
 										id: "BT-158-00",
+										xpath:
+											"/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedTradeProduct/ram:DesignatedProductClassification",
 									}),
 								),
 								instances: pipe(

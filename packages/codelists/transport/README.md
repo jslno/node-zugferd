@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-transport
 
 ## Documentation
 
-For more information, please refer to the [Transport Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/transport).
+For more information, please refer to the [Transport Codelist documentation](https://node-zugferd.com/docs/codelists/transport).
 
 ## License
 

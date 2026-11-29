@@ -6,7 +6,7 @@
     "url": "git+https://github.com/jslno/node-zugferd.git",
     "directory": "packages/pdf-template"
   },
-  "homepage": "https://node-zugferd.jsolano.de/docs/plugins/templates",
+  "homepage": "https://node-zugferd.com/docs/plugins/templates",
   "type": "module",
   "license": "MIT",
   "main": "dist/index.mjs",

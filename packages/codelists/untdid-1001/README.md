@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-untdid-1001
 
 ## Documentation
 
-For more information, please refer to the [UNTDID 1001 Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/untdid-1001).
+For more information, please refer to the [UNTDID 1001 Codelist documentation](https://node-zugferd.com/docs/codelists/untdid-1001).
 
 ## License
 

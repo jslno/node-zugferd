@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-vatex
 
 ## Documentation
 
-For more information, please refer to the [VATEX Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/vatex).
+For more information, please refer to the [VATEX Codelist documentation](https://node-zugferd.com/docs/codelists/vatex).
 
 ## License
 

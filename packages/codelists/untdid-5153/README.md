@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-untdid-5153
 
 ## Documentation
 
-For more information, please refer to the [UNTDID 5153 Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/untdid-5153).
+For more information, please refer to the [UNTDID 5153 Codelist documentation](https://node-zugferd.com/docs/codelists/untdid-5153).
 
 ## License
 

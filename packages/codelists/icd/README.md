@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-icd
 
 ## Documentation
 
-For more information, please refer to the [ICD Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/icd).
+For more information, please refer to the [ICD Codelist documentation](https://node-zugferd.com/docs/codelists/icd).
 
 ## License
 

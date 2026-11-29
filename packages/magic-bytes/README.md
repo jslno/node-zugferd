@@ -10,7 +10,7 @@ npm install @node-zugferd/magic-bytes
 
 ### Documentation
 
-For more information, please refer to the [Magic Bytes Plugin documentation](https://node-zugferd.jsolano.de/docs/plugins/magic-bytes).
+For more information, please refer to the [Magic Bytes Plugin documentation](https://node-zugferd.com/docs/plugins/magic-bytes).
 
 ## License
 
