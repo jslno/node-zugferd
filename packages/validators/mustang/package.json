@@ -6,7 +6,7 @@
     "url": "git+https://github.com/jslno/node-zugferd.git",
     "directory": "packages/validators/mustang"
   },
-  "homepage": "https://node-zugferd.jsolano.de/docs/plugins/validators/mustang",
+  "homepage": "https://node-zugferd.com/docs/plugins/validators/mustang",
   "type": "module",
   "license": "MIT",
   "bin": {

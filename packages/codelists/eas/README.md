@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-eas
 
 ## Documentation
 
-For more information, please refer to the [EAS Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/eas).
+For more information, please refer to the [EAS Codelist documentation](https://node-zugferd.com/docs/codelists/eas).
 
 ## License
 

@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-country
 
 ## Documentation
 
-For more information, please refer to the [Country Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/country).
+For more information, please refer to the [Country Codelist documentation](https://node-zugferd.com/docs/codelists/country).
 
 ## License
 

@@ -13,7 +13,7 @@ npm install @node-zugferd/minimum
 
 ### Documentation
 
-For more information, please refer to the [Minimum Profile documentation](https://node-zugferd.jsolano.de/docs/profiles/minimum).
+For more information, please refer to the [Minimum Profile documentation](https://node-zugferd.com/docs/profiles/minimum).
 
 ## License
 

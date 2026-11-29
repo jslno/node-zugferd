@@ -7,7 +7,7 @@ import { Command, Option } from "commander";
 import * as z from "zod";
 import { open } from "../utils/helper";
 
-const REMOTE_MCP_URL = "https://node-zugferd.jsolano.de/mcp";
+const REMOTE_MCP_URL = "https://node-zugferd.com/mcp";
 
 const baseMcpOptionsSchema = z.object({
 	cwd: z.string().default(process.cwd()),

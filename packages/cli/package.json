@@ -6,7 +6,7 @@
     "url": "git+https://github.com/jslno/node-zugferd.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://node-zugferd.jsolano.de/docs/reference/cli",
+  "homepage": "https://node-zugferd.com/docs/reference/cli",
   "type": "module",
   "license": "MIT",
   "publishConfig": {

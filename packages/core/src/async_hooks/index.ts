@@ -17,7 +17,7 @@ const alsPromise: Promise<typeof AsyncLocalStorage> = import(
 			"AsyncLocalStorage is not available in this environment. Some features may not work as expected.",
 		);
 		logger.warn(
-			"Read more about this warning at https://node-zugferd.jsolano.de/docs/installation",
+			"Read more about this warning at https://node-zugferd.com/docs/installation",
 		);
 		logger.warn(
 			"If you are using Cloudflare Workers, please see: https://developers.cloudflare.com/workers/configuration/compatibility-flags/#nodejs-compatibility-flag",

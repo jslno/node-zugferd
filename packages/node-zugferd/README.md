@@ -21,7 +21,7 @@ node-zugferd is a library for generating and parsing ZUGFeRD/Factur-X documents.
 npx @node-zugferd/cli@latest init
 ```
 
-Read the [node-zugferd Installation](https://node-zugferd.jsolano.de/docs/installation) guide to learn more.
+Read the [node-zugferd Installation](https://node-zugferd.com/docs/installation) guide to learn more.
 
 ## License
 
