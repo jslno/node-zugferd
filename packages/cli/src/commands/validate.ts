@@ -109,7 +109,7 @@ async function validateAction(opts: z.infer<typeof validateOptionsSchema>) {
 				$Infer: {} as typeof import("@node-zugferd/validator-xsd").xsd,
 			},
 			{
-				id: "xsd",
+				id: "sch",
 				path: "@node-zugferd/validator-sch",
 				optional: true,
 				$Infer: {} as typeof import("@node-zugferd/validator-sch").sch,
