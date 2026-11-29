@@ -109,6 +109,12 @@ async function parseAction(opts: z.infer<typeof parseOptionsSchema>) {
 				optional: true,
 				$Infer: {} as typeof import("@node-zugferd/validator-xsd").xsd,
 			},
+			{
+				id: "xsd",
+				path: "@node-zugferd/validator-sch",
+				optional: true,
+				$Infer: {} as typeof import("@node-zugferd/validator-sch").sch,
+			},
 		],
 	});
 

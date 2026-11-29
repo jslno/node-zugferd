@@ -65,6 +65,24 @@ addPlugin("xsd", {
 		}),
 	],
 });
+addPlugin("sch", {
+	label: "Schematron Validator",
+	dependencies: [
+		{
+			name: "@node-zugferd/validator-sch",
+		},
+	],
+	imports: [
+		createImport({
+			path: "@node-zugferd/validator-sch",
+			imports: [
+				{
+					name: "sch",
+				},
+			],
+		}),
+	],
+});
 addPlugin("mustang", {
 	label: "Mustang Validator",
 	dependencies: [

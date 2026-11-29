@@ -108,31 +108,45 @@ async function validateAction(opts: z.infer<typeof validateOptionsSchema>) {
 				optional: true,
 				$Infer: {} as typeof import("@node-zugferd/validator-xsd").xsd,
 			},
+			{
+				id: "xsd",
+				path: "@node-zugferd/validator-sch",
+				optional: true,
+				$Infer: {} as typeof import("@node-zugferd/validator-sch").sch,
+			},
 		],
 	});
 
 	if (
 		!invoicer.$context.hasPlugin("mustang") &&
-		!invoicer.$context.hasPlugin("xsd")
+		!invoicer.$context.hasPlugin("xsd") &&
+		!invoicer.$context.hasPlugin("sch")
 	) {
-		log.error("Either mustang or xsd validator must be installed.");
+		log.error("Either mustang, xsd, or sch validator must be installed.");
 		process.exit(1);
 	}
 	let input: string | Uint8Array | ArrayBuffer = inputContent;
-	let validator: "xsd" | "mustang";
+	const validator = new Set<"xsd" | "sch" | "mustang">();
 	if (!invoicer.$context.hasPlugin("mustang")) {
 		if (!xml) {
 			log.error("No XML found in the input file.");
 			process.exit(1);
 		}
 		input = xml;
-		validator = "xsd";
+		if (invoicer.$context.hasPlugin("xsd")) {
+			validator.add("xsd");
+		}
+		if (invoicer.$context.hasPlugin("sch")) {
+			validator.add("sch");
+		}
 	} else {
-		validator = "mustang";
+		validator.add("mustang");
 	}
 
 	try {
-		await (invoicer[validator] as any).validate(profile, input);
+		for (const id of [...validator.values()]) {
+			await (invoicer[id] as any).validate(profile, input);
+		}
 	} catch (error) {
 		log.error(
 			typeof error === "object" &&

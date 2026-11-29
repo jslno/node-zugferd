@@ -55,6 +55,9 @@
     },
     "@node-zugferd/validator-xsd": {
       "optional": true
+    },
+    "@node-zugferd/validator-sch": {
+      "optional": true
     }
   },
   "peerDependencies": {
@@ -65,7 +68,8 @@
     "@node-zugferd/minimum": "workspace:*",
     "@node-zugferd/parser": "workspace:*",
     "@node-zugferd/validator-mustang": "workspace:*",
-    "@node-zugferd/validator-xsd": "workspace:*"
+    "@node-zugferd/validator-xsd": "workspace:*",
+    "@node-zugferd/validator-sch": "workspace:*"
   },
   "dependencies": {
     "@babel/core": "^8.1.0",
@@ -92,6 +96,7 @@
     "@node-zugferd/parser": "workspace:*",
     "@node-zugferd/validator-mustang": "workspace:*",
     "@node-zugferd/validator-xsd": "workspace:*",
+    "@node-zugferd/validator-sch": "workspace:*",
     "@types/semver": "^7.8.0",
     "jiti": "^2.7.0",
     "tsdown": "catalog:",
