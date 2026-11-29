@@ -18,4 +18,5 @@ Uncl
 UNCL
 vatex
 VATEX
+CEFACT
 UNSPSC
