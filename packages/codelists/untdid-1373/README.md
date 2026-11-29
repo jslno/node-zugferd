@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-untdid-1373
 
 ## Documentation
 
-For more information, please refer to the [UNTDID 1373 Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/untdid-1373).
+For more information, please refer to the [UNTDID 1373 Codelist documentation](https://node-zugferd.com/docs/codelists/untdid-1373).
 
 ## License
 

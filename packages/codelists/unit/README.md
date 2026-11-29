@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-unit
 
 ## Documentation
 
-For more information, please refer to the [Unit Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/unit).
+For more information, please refer to the [Unit Codelist documentation](https://node-zugferd.com/docs/codelists/unit).
 
 ## License
 

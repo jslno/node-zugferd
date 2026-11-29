@@ -6,7 +6,7 @@
     "url": "git+https://github.com/jslno/node-zugferd.git",
     "directory": "packages/profiles/en-16931"
   },
-  "homepage": "https://node-zugferd.jsolano.de/docs/profiles/en-16931",
+  "homepage": "https://node-zugferd.com/docs/profiles/en-16931",
   "type": "module",
   "license": "MIT",
   "main": "dist/index.mjs",

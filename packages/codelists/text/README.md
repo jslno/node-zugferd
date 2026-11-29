@@ -10,7 +10,7 @@ npm install @node-zugferd/codelist-text
 
 ## Documentation
 
-For more information, please refer to the [Text Codelist documentation](https://node-zugferd.jsolano.de/docs/codelists/text).
+For more information, please refer to the [Text Codelist documentation](https://node-zugferd.com/docs/codelists/text).
 
 ## License
 

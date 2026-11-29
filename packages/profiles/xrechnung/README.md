@@ -10,7 +10,7 @@ npm install @node-zugferd/xrechnung
 
 ### Documentation
 
-For more information, please refer to the [XRechnung Profile documentation](https://node-zugferd.jsolano.de/docs/profiles/xrechnung).
+For more information, please refer to the [XRechnung Profile documentation](https://node-zugferd.com/docs/profiles/xrechnung).
 
 ## License
 
