@@ -26,7 +26,17 @@ const validUpdate: Update = {
 	references: [],
 };
 
-function makeEmailMessage(options: { from?: string; messageId?: string } = {}) {
+function makeEmailMessage(
+	options: {
+		from?: string;
+		messageId?: string;
+		authenticationResults?: string | null;
+	} = {},
+) {
+	const authenticationResults =
+		options.authenticationResults === undefined
+			? "mx.cloudflare.net; spf=pass; dkim=pass; dmarc=pass header.from=awv-net.de"
+			: options.authenticationResults;
 	const rawEmail = [
 		`From: ${options.from ?? "Forum elektronische Rechnung Deutschland <info@awv-net.de>"}`,
 		"To: monitoring@example.com",
@@ -34,6 +44,9 @@ function makeEmailMessage(options: { from?: string; messageId?: string } = {}) {
 		"Subject: ZUGFeRD 3.0 released",
 		"Date: Fri, 20 Nov 2026 12:00:00 +0000",
 		"Content-Type: text/plain; charset=utf-8",
+		...(authenticationResults
+			? [`Authentication-Results: ${authenticationResults}`]
+			: []),
 		"",
 		"Die ZUGFeRD-Spezifikation 3.0 wurde veröffentlicht.",
 	].join("\r\n");
@@ -47,6 +60,9 @@ function makeEmailMessage(options: { from?: string; messageId?: string } = {}) {
 				options.from ??
 				"Forum elektronische Rechnung Deutschland <info@awv-net.de>",
 			"Message-ID": options.messageId ?? "<release-123@example.com>",
+			...(authenticationResults
+				? { "Authentication-Results": authenticationResults }
+				: {}),
 		}),
 		raw: new ReadableStream<Uint8Array>({
 			start(controller) {
@@ -126,6 +142,54 @@ describe("monitoring email flow", () => {
 		);
 
 		expect(send).not.toHaveBeenCalled();
+	});
+
+	it("does not queue an allowed From address without a trusted DMARC pass", async () => {
+		const send = vi.fn();
+		const authenticationResults = [
+			null,
+			"attacker.example; dmarc=pass header.from=attacker.example",
+			"mx.cloudflare.net; dmarc=fail header.from=awv-net.de",
+		];
+
+		for (const result of authenticationResults) {
+			await worker.email!(
+				makeEmailMessage({ authenticationResults: result }),
+				{ EMAIL_JOBS: { send } } as never,
+				{} as never,
+			);
+		}
+
+		expect(send).not.toHaveBeenCalled();
+	});
+
+	it("does not queue a From address outside the authenticated DMARC domain", async () => {
+		const send = vi.fn();
+		await worker.email!(
+			makeEmailMessage({
+				from: "Attacker <attacker@attacker.example>, Info <info@awv-net.de>",
+				authenticationResults:
+					"mx.cloudflare.net; dmarc=pass header.from=attacker.example",
+			}),
+			{ EMAIL_JOBS: { send } } as never,
+			{} as never,
+		);
+
+		expect(send).not.toHaveBeenCalled();
+	});
+
+	it("accepts a trusted DMARC pass without header.from properties", async () => {
+		const send = vi.fn();
+		await worker.email!(
+			makeEmailMessage({
+				authenticationResults:
+					"mx.cloudflare.net; spf=pass; dkim=pass; dmarc=pass",
+			}),
+			{ EMAIL_JOBS: { send } } as never,
+			{} as never,
+		);
+
+		expect(send).toHaveBeenCalledOnce();
 	});
 
 	it("acknowledges messages that are not updates or below the confidence threshold", async () => {

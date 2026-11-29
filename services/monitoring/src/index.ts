@@ -3,6 +3,7 @@ import { Readable } from "node:stream";
 import { extractUpdate } from "./lib/extract";
 import { createIssue } from "./lib/github";
 import {
+	hasAuthenticatedSender,
 	matchesAllowedSenders,
 	parseEmail,
 	parseEmailsFromHeader,
@@ -31,8 +32,10 @@ export default {
 		const messageId = message.headers.get("Message-ID");
 		if (!messageId) return;
 		const senders = parseEmailsFromHeader(from);
-		const sender = [...senders.values()].find((sender) =>
-			matchesAllowedSenders(sender),
+		const sender = [...senders.values()].find(
+			(sender) =>
+				matchesAllowedSenders(sender) &&
+				hasAuthenticatedSender(message.headers, sender),
 		);
 		if (!sender) return;
 
