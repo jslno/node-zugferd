@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { join } from "node:path";
 import schemaSources from "virtual:node-zugferd/sch-schemas";
 import type { ZugferdContext } from "@node-zugferd/core";
@@ -150,6 +151,21 @@ describe("sch", () => {
 				(document) => document === codedbDocument,
 			),
 		).toBe(true);
+	});
+
+	it("resolves resources from the pool instead of the SEF build path", async () => {
+		const { ctx } = context();
+		const readFileSync = vi.spyOn(fs, "readFileSync");
+
+		await expect(
+			validate(sch(), ctx, "minimum", validMinimumInvoice),
+		).resolves.toBeUndefined();
+
+		const buildPathReads = readFileSync.mock.calls.filter(([path]) =>
+			String(path).includes("FACTUR-X_MINIMUM_codedb.xml"),
+		);
+		expect(buildPathReads).toEqual([]);
+		readFileSync.mockRestore();
 	});
 
 	it("throws when an inline resource is missing", async () => {

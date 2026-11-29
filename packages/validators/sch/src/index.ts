@@ -134,6 +134,45 @@ const findDocumentReferences = (stylesheetText: string): string[] => {
 	return [...references];
 };
 
+/**
+ * Compiled SEF stylesheets can embed the absolute base URI of the machine that
+ * compiled them. `document()` references are resolved against that URI at
+ * runtime, so the document pool needs aliases for the resolved URIs as well as
+ * the plain file names.
+ */
+const findBaseUris = (stylesheetText: string): string[] => {
+	const baseUris = new Set<string>();
+
+	try {
+		const sef: unknown = JSON.parse(stylesheetText);
+		const visit = (value: unknown): void => {
+			if (Array.isArray(value)) {
+				for (const item of value) {
+					visit(item);
+				}
+				return;
+			}
+
+			if (value === null || typeof value !== "object") {
+				return;
+			}
+
+			for (const [key, child] of Object.entries(value)) {
+				if (key === "baseUri" && typeof child === "string") {
+					baseUris.add(child);
+				} else {
+					visit(child);
+				}
+			}
+		};
+		visit(sef);
+	} catch {
+		// Plain XSLT is not SEF JSON and has no embedded base URIs.
+	}
+
+	return [...baseUris];
+};
+
 const findResourceContent = (
 	reference: string,
 	resources: Record<string, string>,
@@ -166,6 +205,7 @@ const createDocumentPool = async (schema: LoadedSchema) => {
 			? ""
 			: readFileSync(schema.stylesheetFileName, "utf-8"));
 	const documentPool: Record<string, unknown> = {};
+	const baseUris = findBaseUris(stylesheetText);
 
 	for (const reference of findDocumentReferences(stylesheetText)) {
 		const content = findResourceContent(
@@ -192,6 +232,16 @@ const createDocumentPool = async (schema: LoadedSchema) => {
 		const decoded = decodeUri(reference);
 		if (decoded !== reference) {
 			documentPool[decoded] = document;
+		}
+
+		for (const value of new Set([reference, decoded])) {
+			for (const baseUri of baseUris) {
+				try {
+					documentPool[new URL(value, baseUri).href] = document;
+				} catch {
+					// Ignore base URIs that cannot resolve the reference.
+				}
+			}
 		}
 	}
 
