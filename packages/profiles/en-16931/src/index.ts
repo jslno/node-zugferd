@@ -130,30 +130,30 @@ export const en16931 = defineProfile({
 							}
 						}
 
-						if (line.item.classification) {
-							const designatedProductClassification = setCachedNode(
-								`BT-158-00[${i}]`,
-								specifiedTradeProduct.ele(
-									"ram:DesignatedProductClassification",
-								),
-							);
+						if (line.item.classification?.length) {
+							for (let j = 0; j < line.item.classification.length; j++) {
+								const classification = line.item.classification[j];
+								if (!classification) continue;
 
-							if (
-								line.item.classification.classCode?.length &&
-								line.item.classification.classCode.length > 0
-							) {
-								for (const classCode of line.item.classification.classCode) {
+								const designatedProductClassification =
+									specifiedTradeProduct.ele(
+										"ram:DesignatedProductClassification",
+									);
+								setCachedNode(
+									`BT-158-00[${i}][${j}]`,
+									designatedProductClassification,
+								);
+
+								if (classification.classCode) {
 									const productClassificationCode =
-										designatedProductClassification.ele(
-											"ram:ProductClassificationCode",
-										);
+										designatedProductClassification.ele("ram:ClassCode");
 									productClassificationCode
-										.txt(classCode.identifier)
-										.att("listID", classCode.schemeId);
-									if (classCode.schemeVersion) {
+										.txt(classification.classCode.identifier)
+										.att("listID", classification.classCode.schemeId);
+									if (classification.classCode.schemeVersion) {
 										productClassificationCode.att(
 											"listVersionID",
-											classCode.schemeVersion,
+											classification.classCode.schemeVersion,
 										);
 									}
 								}
