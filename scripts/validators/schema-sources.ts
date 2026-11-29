@@ -43,6 +43,25 @@ const collectSchemas = (
 	return sources;
 };
 
+const SLASH_SENTINEL = "__NODE_ZUGFERD_SLASH__";
+
+/**
+ * Serialize the sources as a JS module. XPath expressions in the schemas
+ * contain `/*`, which bundlers preserve as an unmatched comment opener.
+ * Publint strips comments with a backtracking regex that overflows the stack
+ * on large bundles containing them. The sentinel is replaced at runtime so
+ * the values are unchanged.
+ */
+const serializeSources = (sources: Record<string, string>): string => {
+	const serialized = JSON.stringify(sources);
+	if (serialized.includes(SLASH_SENTINEL)) {
+		throw new Error("Schema sources contain the internal slash sentinel.");
+	}
+
+	const escaped = serialized.replaceAll("/*", SLASH_SENTINEL);
+	return `const sources = ${escaped};\nfor (const key of Object.keys(sources)) sources[key] = sources[key].replaceAll(${JSON.stringify(SLASH_SENTINEL)}, "/");\nexport default sources;`;
+};
+
 /**
  * Embeds matching files in a directory as a virtual ES module whose default
  * export is a `Record<relativePath, content>`.
@@ -71,7 +90,7 @@ export const schemaSourcesPlugin = (
 				return;
 			}
 
-			return `export default ${JSON.stringify(collectSchemas(options.dir, extensions))};`;
+			return serializeSources(collectSchemas(options.dir, extensions));
 		},
 	};
 };
