@@ -2277,6 +2277,15 @@ importers:
         specifier: 'catalog:'
         version: 0.23.5(@arethetypeswrong/core@0.18.5)(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)
 
+  packages/validators/kosit-schematron-definition:
+    devDependencies:
+      '@node-zugferd/validator-sch':
+        specifier: workspace:*
+        version: link:../sch
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.5(@arethetypeswrong/core@0.18.5)(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)
+
   packages/validators/mustang:
     dependencies:
       '@node-zugferd/core':
@@ -2301,6 +2310,28 @@ importers:
       '@node-zugferd/validator-xsd':
         specifier: workspace:*
         version: link:../xsd
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.5(@arethetypeswrong/core@0.18.5)(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)
+
+  packages/validators/order-x-schematron-definition:
+    devDependencies:
+      '@node-zugferd/validator-sch':
+        specifier: workspace:*
+        version: link:../sch
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.5(@arethetypeswrong/core@0.18.5)(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)
+
+  packages/validators/sch:
+    dependencies:
+      '@node-zugferd/core':
+        specifier: workspace:*
+        version: link:../../core
+      saxonjs-he:
+        specifier: 3.0.0-beta2
+        version: 3.0.0-beta2
+    devDependencies:
       tsdown:
         specifier: 'catalog:'
         version: 0.23.5(@arethetypeswrong/core@0.18.5)(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)
@@ -9318,6 +9349,9 @@ packages:
 
   safer-buffer@2.1.2:
     resolution: {integrity: sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg==}
+
+  saxonjs-he@3.0.0-beta2:
+    resolution: {integrity: sha512-ZoxMP1BzQ6qGv9oJIDRFh87D1G1wOJysuHqW7PrxF+5MMvYxv2gApIdQ87mxpAQb42fmZlLnT4AvcIC7d+hgpQ==}
 
   scheduler@0.28.0:
     resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
@@ -17255,6 +17289,8 @@ snapshots:
   safe-buffer@5.2.1: {}
 
   safer-buffer@2.1.2: {}
+
+  saxonjs-he@3.0.0-beta2: {}
 
   scheduler@0.28.0: {}
 

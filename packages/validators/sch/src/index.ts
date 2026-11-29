@@ -1,0 +1,375 @@
+/// <reference path="./virtual-schemas.d.ts" />
+/// <reference path="./saxonjs-he.d.ts" />
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import schemaSources from "virtual:node-zugferd/sch-schemas";
+import type {
+	InferProfileIds,
+	ZugferdOptions as ZFOptions,
+	ZugferdContext,
+	ZugferdPlugin,
+} from "@node-zugferd/core";
+import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
+import { ZugferdError } from "@node-zugferd/core/error";
+import SaxonJS from "saxonjs-he";
+import type { ResolvedSCHOptions, SCHOptions, SchemaMapEntry } from "./types";
+
+declare module "@node-zugferd/core" {
+	interface ZugferdPluginRegistry<ZugferdOpts, Options> {
+		sch: {
+			creator: typeof sch<
+				ZugferdOpts extends infer R extends ZFOptions ? R : ZFOptions,
+				Options extends SCHOptions ? Options : SCHOptions
+			>;
+		};
+	}
+}
+
+const SVRL_NAMESPACE = "http://purl.oclc.org/dsdl/svrl";
+const NAMESPACE_CONTEXT = { svrl: SVRL_NAMESPACE };
+
+type LoadedSchema = {
+	resources: Record<string, string>;
+	dir?: string | undefined;
+	stylesheetText?: string | undefined;
+	stylesheetFileName?: string | undefined;
+};
+
+const getBundledSchema = (fileName: string): SchemaMapEntry => {
+	const content = schemaSources[fileName];
+	if (content === undefined) {
+		throw new ZugferdError(
+			`The bundled Schematron schema "${fileName}" is missing from this build.`,
+		);
+	}
+
+	return {
+		content,
+		imports: schemaSources,
+	};
+};
+
+const bundledSchemas = {
+	minimum: getBundledSchema("FACTUR-X_MINIMUM.sef.json"),
+	"basic-wl": getBundledSchema("FACTUR-X_BASIC-WL.sef.json"),
+	basic: getBundledSchema("FACTUR-X_BASIC.sef.json"),
+	"en-16931": getBundledSchema("FACTUR-X_EN16931.sef.json"),
+	extended: getBundledSchema("FACTUR-X_EXTENDED.sef.json"),
+} as const;
+
+type BundledSchemas = typeof bundledSchemas;
+
+const resolveOptions = <Opts extends SCHOptions>(
+	options?: Opts,
+): ResolvedSCHOptions<Opts, BundledSchemas> => {
+	return {
+		autoRun: true,
+		...(options ?? {}),
+		schemaMap: {
+			...bundledSchemas,
+			...(options?.schemaMap ?? {}),
+		},
+	} as ResolvedSCHOptions<Opts, BundledSchemas>;
+};
+
+const decodeInput = (input: string | Uint8Array | ArrayBuffer): string => {
+	if (typeof input === "string") {
+		return input;
+	}
+
+	return new TextDecoder().decode(input);
+};
+
+const loadSchema = (schema: SchemaMapEntry): LoadedSchema => {
+	if ("content" in schema) {
+		return {
+			stylesheetText: schema.content,
+			resources: schema.imports ?? {},
+		};
+	}
+
+	return {
+		stylesheetFileName: schema.path,
+		resources: {},
+		dir: schema.dir ?? dirname(schema.path),
+	};
+};
+
+const decodeUri = (value: string): string => {
+	try {
+		return decodeURIComponent(value);
+	} catch {
+		return value;
+	}
+};
+
+const resourceFileName = (reference: string): string => {
+	const withoutQuery = reference.split(/[?#]/, 1)[0] ?? reference;
+	const decoded = decodeUri(withoutQuery);
+
+	return decoded.split(/[\\/]/).pop() ?? decoded;
+};
+
+const findDocumentReferences = (stylesheetText: string): string[] => {
+	const references = new Set<string>();
+	const add = (value: string) => {
+		const reference = value.trim();
+		if (reference !== "" && /\.xml(?:$|[?#])/.test(reference)) {
+			references.add(reference);
+		}
+	};
+
+	for (const match of stylesheetText.matchAll(
+		/document\(\s*(['"])(.*?)\1\s*\)/g,
+	)) {
+		add(match[2] ?? "");
+	}
+
+	for (const match of stylesheetText.matchAll(
+		/\b(?:file|https?):\/\/[^\s"'<>]+/g,
+	)) {
+		add(match[0] ?? "");
+	}
+
+	return [...references];
+};
+
+const findResourceContent = (
+	reference: string,
+	resources: Record<string, string>,
+	dir: string | undefined,
+): string | undefined => {
+	const fileName = resourceFileName(reference);
+	const inline =
+		resources[reference] ??
+		resources[decodeUri(reference)] ??
+		resources[fileName];
+	if (inline !== undefined) {
+		return inline;
+	}
+
+	if (dir === undefined || fileName === "") {
+		return;
+	}
+
+	try {
+		return readFileSync(join(dir, fileName), "utf-8");
+	} catch {
+		return;
+	}
+};
+
+const createDocumentPool = async (schema: LoadedSchema) => {
+	const stylesheetText =
+		schema.stylesheetText ??
+		(schema.stylesheetFileName === undefined
+			? ""
+			: readFileSync(schema.stylesheetFileName, "utf-8"));
+	const documentPool: Record<string, unknown> = {};
+
+	for (const reference of findDocumentReferences(stylesheetText)) {
+		const content = findResourceContent(
+			reference,
+			schema.resources,
+			schema.dir,
+		);
+		if (content === undefined) {
+			throw new ZugferdError(
+				`The Schematron resource "${resourceFileName(
+					reference,
+				)}" is missing. Add it to the schema "imports" map or place it in "dir".`,
+			);
+		}
+
+		const document = await SaxonJS.getResource({ text: content, type: "xml" });
+		documentPool[reference] = document;
+
+		const fileName = resourceFileName(reference);
+		if (fileName !== reference) {
+			documentPool[fileName] = document;
+		}
+
+		const decoded = decodeUri(reference);
+		if (decoded !== reference) {
+			documentPool[decoded] = document;
+		}
+	}
+
+	return documentPool;
+};
+
+const evaluateNodes = (expression: string, contextItem: unknown): unknown[] => {
+	const result = SaxonJS.XPath.evaluate(expression, contextItem, {
+		namespaceContext: NAMESPACE_CONTEXT,
+	});
+	if (Array.isArray(result)) {
+		return result;
+	}
+
+	return result === null || result === undefined ? [] : [result];
+};
+
+const evaluateString = (expression: string, contextItem: unknown): string => {
+	const result = SaxonJS.XPath.evaluate(`string(${expression})`, contextItem, {
+		namespaceContext: NAMESPACE_CONTEXT,
+	});
+
+	return result === null || result === undefined ? "" : String(result);
+};
+
+const collectFindings = async (svrl: string): Promise<string[]> => {
+	const svrlDocument = await SaxonJS.getResource({ text: svrl, type: "xml" });
+	const findings = evaluateNodes(
+		"//svrl:failed-assert | //svrl:successful-report",
+		svrlDocument,
+	);
+
+	return findings.map((finding, index) => {
+		const kind =
+			evaluateString("local-name()", finding) === "successful-report"
+				? "report triggered"
+				: "assertion failed";
+		const id = evaluateString("@id", finding);
+		const message = evaluateString("normalize-space(svrl:text)", finding);
+		const diagnostic = evaluateString(
+			"normalize-space(svrl:diagnostic-reference)",
+			finding,
+		);
+		const location = evaluateString("@location", finding);
+		const detail = message === "" ? diagnostic : message;
+		const label =
+			id === "" ? `Schematron ${kind}` : `Schematron ${kind} (${id})`;
+
+		return [
+			`${label}: ${detail === "" ? "no message provided" : detail}`,
+			location === "" ? undefined : `at ${location}`,
+		]
+			.filter((part): part is string => part !== undefined)
+			.join(" ");
+	});
+};
+
+const toZugferdError = (error: unknown): unknown => {
+	if (
+		error !== null &&
+		typeof error === "object" &&
+		"getMessage" in error &&
+		typeof error.getMessage === "function"
+	) {
+		return new ZugferdError(String(error.getMessage()), { cause: error });
+	}
+
+	if (error instanceof Error) {
+		return new ZugferdError(error.message, { cause: error });
+	}
+
+	return error;
+};
+
+export const sch = <ZugferdOptions extends ZFOptions, Opts extends SCHOptions>(
+	options?: Opts | undefined,
+) => {
+	const opts = resolveOptions(options);
+
+	type SupportedProfileId =
+		InferProfileIds<ZugferdOptions> extends infer R
+			? R extends keyof ResolvedSCHOptions<Opts, BundledSchemas>["schemaMap"]
+				? R extends string
+					? R
+					: never
+				: never
+			: never;
+
+	const getSchema = (profileId: string): SchemaMapEntry | undefined => {
+		return opts.schemaMap[profileId as SupportedProfileId];
+	};
+
+	const validate = async (
+		profileId: string,
+		input: string | Uint8Array | ArrayBuffer,
+		_ctx: ZugferdContext,
+	) => {
+		const schema = getSchema(profileId);
+		if (!schema) {
+			throw new ZugferdError(
+				`No Schematron schema found for profile "${profileId}". Please provide a custom schema file name in the plugin options.`,
+			);
+		}
+
+		const loaded = loadSchema(schema);
+		const xml = decodeInput(input);
+
+		try {
+			const documentPool = await createDocumentPool(loaded);
+			const result = await SaxonJS.transform(
+				{
+					...(loaded.stylesheetFileName === undefined
+						? { stylesheetText: loaded.stylesheetText ?? "" }
+						: { stylesheetFileName: loaded.stylesheetFileName }),
+					sourceText: xml,
+					sourceType: "xml",
+					destination: "serialized",
+					documentPool,
+				},
+				"async",
+			);
+
+			const svrl =
+				typeof result.principalResult === "string"
+					? result.principalResult
+					: String(result.principalResult ?? "");
+			const findings = await collectFindings(svrl);
+			if (findings.length > 0) {
+				throw new ZugferdError(findings.join("\n\n"));
+			}
+		} catch (error) {
+			if (error instanceof ZugferdError) {
+				throw error;
+			}
+
+			throw toZugferdError(error);
+		}
+	};
+
+	return {
+		id: "sch",
+		version: NODE_ZUGFERD_VERSION,
+		init(ctx) {
+			if (opts.autoRun) {
+				return {
+					options: {
+						hooks: {
+							async afterXMLBuild({ profile, xml, context }) {
+								if (getSchema(profile.id)) {
+									await validate(profile.id, xml, context);
+								}
+								await ctx.options.hooks?.afterXMLBuild?.({
+									profile,
+									xml,
+									context,
+								});
+							},
+						},
+					},
+				};
+			}
+		},
+		actions(ctx) {
+			return {
+				sch: {
+					async validate<
+						const ProfileID extends
+							| SupportedProfileId
+							| { id: SupportedProfileId },
+					>(profileId: ProfileID, input: string | Uint8Array | ArrayBuffer) {
+						const id = typeof profileId === "string" ? profileId : profileId.id;
+						return await validate(id, input, ctx);
+					},
+				},
+			};
+		},
+		options: opts,
+	} satisfies ZugferdPlugin;
+};
+
+export type * from "./types";
