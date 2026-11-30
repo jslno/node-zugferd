@@ -1,7 +1,7 @@
 /// <reference path="./virtual-schemas.d.ts" />
 /// <reference path="./saxonjs-he.d.ts" />
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, sep } from "node:path";
 import schemaSources from "virtual:node-zugferd/sch-schemas";
 import type {
 	InferProfileIds,
@@ -103,10 +103,13 @@ const decodeUri = (value: string): string => {
 	}
 };
 
-const resourceFileName = (reference: string): string => {
+const decodedReference = (reference: string): string => {
 	const withoutQuery = reference.split(/[?#]/, 1)[0] ?? reference;
-	const decoded = decodeUri(withoutQuery);
+	return decodeUri(withoutQuery);
+};
 
+const resourceFileName = (reference: string): string => {
+	const decoded = decodedReference(reference);
 	return decoded.split(/[\\/]/).pop() ?? decoded;
 };
 
@@ -178,11 +181,10 @@ const findResourceContent = (
 	resources: Record<string, string>,
 	dir: string | undefined,
 ): string | undefined => {
+	const decoded = decodedReference(reference);
 	const fileName = resourceFileName(reference);
 	const inline =
-		resources[reference] ??
-		resources[decodeUri(reference)] ??
-		resources[fileName];
+		resources[reference] ?? resources[decoded] ?? resources[fileName];
 	if (inline !== undefined) {
 		return inline;
 	}
@@ -191,10 +193,21 @@ const findResourceContent = (
 		return;
 	}
 
-	try {
-		return readFileSync(join(dir, fileName), "utf-8");
-	} catch {
-		return;
+	// Resolve the full relative path first. Only URI-like references fall back
+	// to a filename-only lookup because their path is not local to `dir`.
+	const candidates: string[] = [];
+	const hasScheme = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(decoded);
+	if (!hasScheme && !isAbsolute(decoded)) {
+		candidates.push(join(dir, decoded.split(/[\\/]/).join(sep)));
+	}
+	candidates.push(join(dir, fileName));
+
+	for (const candidate of new Set(candidates)) {
+		try {
+			return readFileSync(candidate, "utf-8");
+		} catch {
+			// Try the next candidate.
+		}
 	}
 };
 

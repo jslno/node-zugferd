@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import schemaSources from "virtual:node-zugferd/sch-schemas";
 import type { ZugferdContext } from "@node-zugferd/core";
@@ -60,6 +61,16 @@ describe("sch", () => {
 		expect(sch({ autoRun: false }).options.autoRun).toBe(false);
 	});
 
+	it("embeds bundled SEF files unchanged", () => {
+		for (const file of Object.values(bundledSchemas)) {
+			const source = fs.readFileSync(
+				join(import.meta.dirname, "..", "schemas", file),
+				"utf-8",
+			);
+			expect(schemaSources[file]).toBe(source);
+		}
+	});
+
 	it("accepts a profile object and validates decoded bytes", async () => {
 		const { ctx } = context();
 		const actions = sch().actions(ctx).sch;
@@ -101,6 +112,61 @@ describe("sch", () => {
 		await expect(
 			validate(plugin, ctx, "note", invalidMinimumInvoice),
 		).rejects.toThrow(ZugferdError);
+	});
+
+	it("resolves nested resources from the schema directory", async () => {
+		const { ctx } = context();
+		const tempDir = fs.mkdtempSync(join(tmpdir(), "zugferd-sch-"));
+		const resourceFileName = bundledSchemas.minimum.replace(
+			".sef.json",
+			"_codedb.xml",
+		);
+		const nestedReference = `lists/${resourceFileName}`;
+
+		try {
+			fs.mkdirSync(join(tempDir, "lists"));
+			fs.writeFileSync(
+				join(tempDir, "rules.sef.json"),
+				(schemaSources[bundledSchemas.minimum] ?? "").replaceAll(
+					resourceFileName,
+					nestedReference,
+				),
+				"utf-8",
+			);
+			fs.writeFileSync(join(tempDir, resourceFileName), "<codedb/>", "utf-8");
+			fs.writeFileSync(
+				join(tempDir, "lists", resourceFileName),
+				schemaSources[resourceFileName] ?? "",
+				"utf-8",
+			);
+
+			const plugin = sch({
+				schemaMap: {
+					nested: { path: join(tempDir, "rules.sef.json") },
+				},
+			});
+			const transform = vi.spyOn(SaxonJS, "transform").mockResolvedValue({
+				principalResult:
+					'<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"/>',
+			} as never);
+
+			try {
+				await expect(
+					validate(plugin, ctx, "nested", validMinimumInvoice),
+				).resolves.toBeUndefined();
+
+				const documentPool = transform.mock.calls[0]?.[0].documentPool ?? {};
+				const nestedDocument = documentPool[nestedReference];
+				expect(nestedDocument).toBeDefined();
+				expect(
+					Number(SaxonJS.XPath.evaluate("count(/codedb/cl)", nestedDocument)),
+				).toBeGreaterThan(0);
+			} finally {
+				transform.mockRestore();
+			}
+		} finally {
+			fs.rmSync(tempDir, { recursive: true, force: true });
+		}
 	});
 
 	it("validates an inline schema with bundled resources", async () => {
