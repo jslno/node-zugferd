@@ -6,6 +6,7 @@ import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
 import { ZugferdError } from "@node-zugferd/core/error";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { xsd } from ".";
+import { XSD_ERROR_CODES } from "./error-codes";
 
 const validator = vi.hoisted(() => ({
 	create: vi.fn(),
@@ -58,6 +59,29 @@ const validate = (
 	profile: string,
 	xml: string,
 ) => plugin.actions(ctx).xsd.validate(profile as never, xml);
+
+type ErrorHandle = {
+	readonly code: string;
+	is(error: unknown): boolean;
+};
+
+const expectZugferdError = async (
+	promise: Promise<unknown>,
+	handle: ErrorHandle,
+	expected: { reason: string; fix?: string },
+) => {
+	const error = await promise.then(
+		() => undefined,
+		(rejection: unknown) => rejection,
+	);
+
+	expect(handle.is(error)).toBe(true);
+	expect(error).toMatchObject({
+		name: "ZugferdError",
+		code: handle.code,
+		...expected,
+	});
+};
 
 describe("xsd", () => {
 	let directory: string;
@@ -233,12 +257,13 @@ describe("xsd", () => {
 		await expect(
 			actions.validate({ id: "note" } as never, "<Note>Hello</Note>"),
 		).resolves.toBeUndefined();
-		await expect(
+		await expectZugferdError(
 			validate(xsd(), ctx, "xrechnung", "<Invoice/>"),
-		).rejects.toThrow(
-			new ZugferdError(
-				'No XSD schema found for profile "xrechnung". Please provide a custom schema file name in the plugin options.',
-			),
+			XSD_ERROR_CODES.MISSING_XSD_SCHEMA,
+			{
+				reason: 'No XSD schema found for profile "xrechnung".',
+				fix: "Provide a custom schema in the plugin options.",
+			},
 		);
 	});
 

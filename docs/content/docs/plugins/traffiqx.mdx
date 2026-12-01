@@ -976,6 +976,18 @@ const { data, error } = await invoicer.traffiqx.inbox.metadata({
 - Make uploads idempotent in your application. Create a stable idempotency key for each business document, record the returned `document_id`, and check that record before retrying a request whose outcome is unknown. The TRAFFIQX plugin does not provide an idempotency key itself.
 - Retry transient failures with bounded exponential backoff. Before retrying an upload after a timeout, reconcile against the outbox so a successful request with a lost response does not create a duplicate.
 
+## Errors
+
+The plugin throws coded [`ZugferdError`](/docs/reference/errors) instances for these failures:
+
+| Code | When it occurs | Details |
+| --- | --- | --- |
+| `UNKNOWN_TRAFFIQX_PROVIDER` | The requested provider id is not configured. | `message` identifies the unknown provider id. |
+| `MISSING_TRAFFIQX_ACCESS_TOKEN` | An upload has no access token in its input or plugin options. | `fix` explains where to add the access token. |
+| `TRAFFIQX_DOCUMENT_TOO_LARGE` | An uploaded document exceeds 100 MiB. | `fix` gives the maximum size in bytes. |
+
+Identify these errors with the matching handle on `invoicer.$ERROR_CODES`, for example `invoicer.$ERROR_CODES.TRAFFIQX_DOCUMENT_TOO_LARGE.is(error)`. See the [error reference](/docs/reference/errors) for the shared error fields and reporting options.
+
 ## Options
 
 <TypeTable

@@ -200,6 +200,15 @@ parser({
 
 A custom entry is the full `match` and `parse` implementation for that profile. A new profile id is checked after the built-in profiles, and that profile still has to be registered on the instance.
 
+## Errors
+
+| Code | When it occurs | Details |
+| --- | --- | --- |
+| `INVALID_DATA_TYPE` | Parsed values do not match the profile data schema. | `data.issues` contains the validation issues, and `message` includes their field paths. |
+
+The parser does not define a separate error catalog. It exposes this core code through `invoicer.$ERROR_CODES`. Errors from registered validator plugins use the codes listed in their [XSD](/docs/plugins/validators/xsd) or [Mustang](/docs/plugins/validators/mustang) guide. See the [error reference](/docs/reference/errors) for coded error handling.
+
+
 ## Options
 
 <TypeTable

@@ -3,7 +3,6 @@ import path from "node:path";
 import babelPresetReact from "@babel/preset-react";
 import babelPresetTypescript from "@babel/preset-typescript";
 import type { ZugferdOptions } from "@node-zugferd/core";
-import { ZugferdError } from "@node-zugferd/core/error";
 import { loadConfig } from "c12";
 import type { TsConfigResult } from "get-tsconfig";
 import { createPathsMatcher, getTsconfig, parseTsconfig } from "get-tsconfig";
@@ -111,7 +110,7 @@ function collectPathsMatchers(cwd: string): PathsMatcher[] {
 		}
 	} catch (error) {
 		console.error(error);
-		throw new ZugferdError("Error parsing tsconfig.json");
+		throw new Error("Failed to parse tsconfig.json");
 	}
 	return matchers;
 }
@@ -322,7 +321,7 @@ export async function getConfig({
 			`Make sure to default export your invoicer instance or to export as a variable named invoicer/zugferd.`,
 		];
 		if (shouldThrow) {
-			throw new ZugferdError(msg.join(" "));
+			throw new Error(msg.join(" "));
 		}
 		console.error(
 			msg

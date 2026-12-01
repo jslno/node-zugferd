@@ -774,7 +774,8 @@ describe("magicBytes", () => {
 		await expect(handle(magicBytes(), pngFile, next)).rejects.toEqual(
 			expect.objectContaining({
 				name: "ZugferdError",
-				message: "Unsupported file type",
+				code: "UNSUPPORTED_FILE_TYPE",
+				reason: "Unsupported file type",
 			}),
 		);
 		expect(next).not.toHaveBeenCalled();

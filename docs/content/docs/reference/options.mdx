@@ -109,6 +109,37 @@ export const invoicer = zugferd({
 });
 ```
 
+### `diagnostics`
+
+Configure how coded [`ZugferdError`](/docs/reference/errors) instances are reported. The default console reporter is enabled by default and uses the instance logger's `error` method.
+
+```ts
+import { zugferd } from "node-zugferd";
+
+export const invoicer = zugferd({
+  diagnostics: {
+    defaultReporter: {
+      enabled: false,
+    },
+    reporters: [
+      (error) => {
+        sendToErrorService(error);
+      },
+    ],
+  },
+  // ...
+});
+```
+
+- #### `defaultReporter.enabled`
+  Enable or disable the built-in console reporter (default: `true`).
+- #### `defaultReporter.logger`
+  Set the logger function used by the built-in reporter. It defaults to the instance logger's `error` method.
+- #### `defaultReporter.formatter`
+  Format a coded error for the built-in reporter. The default includes its code and message, plus any fix, sources, and documentation link.
+- #### `reporters`
+  Add reporter functions that receive a `ZugferdError`. A reporter can return a promise. Reporter failures do not replace the original error.
+
 ### `hooks`
 
 Invoice lifecycle hooks.

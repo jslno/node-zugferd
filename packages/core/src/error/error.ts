@@ -1,6 +1,90 @@
-export class ZugferdError extends Error {
-	constructor(message: string, options?: { cause?: unknown | undefined }) {
-		super(message, options);
-		this.name = "ZugferdError";
+import type { ZugferdContext } from "../types";
+import { reportZugferdError } from "./reporter";
+
+export type ZugferdErrorCallParams = {
+	cause?: unknown;
+	sources?: string[];
+};
+
+function serializeCause(cause: unknown): unknown {
+	if (cause instanceof Error && !("toJSON" in cause)) {
+		return {
+			...cause,
+			name: cause.name,
+			message: cause.message,
+			stack: cause.stack,
+			cause:
+				cause.cause !== undefined ? serializeCause(cause.cause) : undefined,
+		};
 	}
+
+	return cause;
+}
+
+export class ZugferdError<
+	Code extends string = string,
+	Data = undefined,
+> extends Error {
+	declare name: "ZugferdError";
+
+	readonly code: Code;
+	readonly reason: string;
+	readonly fix: string | undefined;
+	readonly docs: string | undefined;
+	readonly data: Data;
+	readonly sources: string[] | undefined;
+
+	get message() {
+		return this.reason;
+	}
+
+	constructor(
+		init: {
+			code: Code;
+			reason: string;
+			fix?: string;
+			docs?: string;
+			data?: Data;
+		} & ZugferdErrorCallParams,
+		captureStackTrace: Function = ZugferdError,
+	) {
+		super(init.reason, { cause: init.cause });
+
+		this.name = "ZugferdError";
+		this.code = init.code;
+		this.reason = init.reason;
+		this.fix = init.fix;
+		this.docs = init.docs;
+		this.data = init.data as Data;
+		this.sources = init.sources;
+
+		Error.captureStackTrace?.(this, captureStackTrace);
+	}
+
+	static from<E extends ZugferdError<any, any>>(ctx: ZugferdContext, error: E) {
+		reportZugferdError(error, ctx.options?.diagnostics?.reporters);
+		return error;
+	}
+
+	toJSON() {
+		return {
+			name: this.name,
+			code: this.code,
+			reason: this.reason,
+			fix: this.fix,
+			docs: this.docs,
+			data: this.data,
+			sources: this.sources,
+			cause: serializeCause(this.cause),
+			stack: this.stack,
+		};
+	}
+}
+
+export function isZugferdError(error: unknown): error is ZugferdError {
+	return (
+		error instanceof Error &&
+		typeof (error as { code?: unknown }).code === "string" &&
+		typeof (error as { reason?: unknown }).reason === "string"
+	);
 }
