@@ -25,11 +25,9 @@ export class ZugferdError<
 	Code extends string = string,
 	Data = undefined,
 > extends Error {
-	declare name: Code;
+	declare name: "ZugferdError";
 
-	get code(): Code {
-		return this.name;
-	}
+	readonly code: Code;
 	readonly reason: string;
 	readonly fix: string | undefined;
 	readonly docs: string | undefined;
@@ -48,7 +46,8 @@ export class ZugferdError<
 	) {
 		super(init.reason, { cause: init.cause });
 
-		this.name = init.code;
+		this.name = "ZugferdError";
+		this.code = init.code;
 		this.reason = init.reason;
 		this.fix = init.fix;
 		this.docs = init.docs;

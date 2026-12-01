@@ -13,7 +13,11 @@ test("zugferd exposes typed base error codes", () => {
 	expectTypeOf(error).toEqualTypeOf<
 		ZugferdError<
 			"VALIDATION_ERROR",
-			{ id?: string | undefined; message: string }
+			{
+				id?: string | undefined;
+				message: string;
+				issues?: unknown[] | undefined;
+			}
 		>
 	>();
 
@@ -50,6 +54,7 @@ test("zugferd merges typed plugin error codes", () => {
 			| "VALIDATION_ERROR"
 			| "PROFILE_NOT_FOUND"
 			| "PLUGIN_NOT_FOUND"
+			| "INVALID_DATA_TYPE"
 			| "PLUGIN_E001"
 		>();
 	}

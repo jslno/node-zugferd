@@ -96,7 +96,11 @@ const expectZugferdError = async (
 	);
 
 	expect(handle.is(error)).toBe(true);
-	expect(error).toMatchObject({ name: handle.code, reason });
+	expect(error).toMatchObject({
+		name: "ZugferdError",
+		code: handle.code,
+		reason,
+	});
 };
 
 const fakeJava = (stdout: string, stderr = "") => {

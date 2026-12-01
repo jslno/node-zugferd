@@ -76,7 +76,11 @@ const expectZugferdError = async (
 	);
 
 	expect(handle.is(error)).toBe(true);
-	expect(error).toMatchObject({ name: handle.code, ...expected });
+	expect(error).toMatchObject({
+		name: "ZugferdError",
+		code: handle.code,
+		...expected,
+	});
 };
 
 describe("xsd", () => {
