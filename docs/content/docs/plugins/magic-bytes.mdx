@@ -4,7 +4,7 @@ title: Magic Bytes
 description: Check binary attachments against file signatures before an invoice is created.
 ---
 
-The magic bytes plugin checks each binary attachment while `create` validates the invoice. The media type, the filename extension, and the leading bytes of the file have to agree with one known definition. A match keeps the attachment. Anything else throws [`ZugferdError`](#rejected-files) with the message `Unsupported file type`, and `create` stops before that file is written into the invoice.
+The magic bytes plugin checks each binary attachment while `create` validates the invoice. The media type, the filename extension, and the leading bytes of the file have to agree with one known definition. A match keeps the attachment. Anything else throws a [`ZugferdError`](/docs/reference/errors) with code `UNSUPPORTED_FILE_TYPE`, and `create` stops before that file is written into the invoice.
 
 Those leading bytes are the signature of a format. A PDF begins with the characters `%PDF-`. The plugin compares that signature with the type declared on the attachment, so a renamed or mislabeled file is rejected. The check covers the attachment. The profile schema still checks the invoice, and so does a validator plugin such as [XSD](/docs/plugins/validators/xsd).
 
@@ -157,18 +157,28 @@ magicBytes({
 
 With that configuration, an attachment has to be a PDF that starts with `%PDF-`.
 
-## Rejected files
+## Errors
+
+| Code | When it occurs | Details |
+| --- | --- | --- |
+| `UNSUPPORTED_FILE_TYPE` | An attachment does not match a supported file definition. | The `message` is `Unsupported file type`. |
+
+This code is available on `invoicer.$ERROR_CODES`. See the [error reference](/docs/reference/errors) for details.
+
+### Rejected files
 
 ```ts title="invoice.ts"
-import { ZugferdError } from "@node-zugferd/core/error";
 import { invoicer } from "./invoicer";
 import { data } from "./data";
 
 try {
   await invoicer.create("en-16931", data);
 } catch (error) {
-  if (error instanceof ZugferdError) {
+  if (invoicer.$ERROR_CODES.UNSUPPORTED_FILE_TYPE.is(error)) {
+    error.code; // "UNSUPPORTED_FILE_TYPE"
     error.message; // "Unsupported file type"
+  } else {
+    throw error;
   }
 }
 ```

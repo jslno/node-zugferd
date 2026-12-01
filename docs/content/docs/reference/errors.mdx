@@ -1,0 +1,112 @@
+---
+icon: TriangleExclamationPoint
+title: Errors
+description: Identify, inspect, and report node-zugferd errors by code.
+---
+
+Coded failures from node-zugferd core and plugins use `ZugferdError`. Each error has a stable `code`, a readable `message`, and optional `fix`, `docs`, `data`, `sources`, and `cause` fields. The error also serializes these fields through `toJSON()`.
+
+Use the error catalog on your `zugferd()` instance to identify errors from the core and its registered plugins:
+
+```ts title="invoice.ts"
+import { zugferd } from "node-zugferd";
+import { en16931 } from "@node-zugferd/en-16931";
+import { xsd } from "@node-zugferd/validator-xsd";
+
+const invoicer = zugferd({
+  profiles: [en16931],
+  plugins: [xsd()],
+});
+
+try {
+  await invoicer.create("en-16931", data);
+} catch (error) {
+  if (invoicer.$ERROR_CODES.VALIDATION_ERROR.is(error)) {
+    console.error(error.code, error.message, error.data);
+  } else {
+    throw error;
+  }
+}
+```
+
+`$ERROR_CODES.is(error)` checks whether an error belongs to any catalog merged into the instance. A specific handle, such as `$ERROR_CODES.VALIDATION_ERROR.is(error)`, checks one code. Use `isZugferdError(error)` from `@node-zugferd/core/error` when you need to check for any coded node-zugferd error.
+
+## Define error codes
+
+Plugins can expose typed catalogs through `$ERROR_CODES`. `zugferd()` merges these catalogs with the base codes and infers the resulting types.
+
+```ts title="errors.ts"
+import { defineErrorCodes } from "@node-zugferd/core/error";
+
+export const APP_ERROR_CODES = defineErrorCodes(({ errorCode }) => ({
+  INVALID_ITEM: errorCode({
+    reason: ({ id }) => `Item "${id}" is invalid.`,
+    fix: "Check the item data.",
+    $InferData: {} as { id: string },
+  }),
+}));
+```
+
+Register the catalog with a plugin to add its codes to the instance:
+
+```ts title="invoicer.ts"
+import { zugferd } from "node-zugferd";
+import { APP_ERROR_CODES } from "./errors";
+
+export const invoicer = zugferd({
+  profiles: [],
+  plugins: [
+    {
+      id: "app",
+      $ERROR_CODES: APP_ERROR_CODES,
+    },
+  ],
+});
+
+const error = invoicer.$ERROR_CODES.INVALID_ITEM({
+  data: { id: "item-1" },
+});
+```
+
+The code handle creates a `ZugferdError`. Its `data` shape is inferred from `$InferData`; dynamic `reason` and `fix` definitions receive that data. See the [API reference](/api-reference) for `defineErrorCodes` and `ZugferdError`.
+
+## Built-in codes
+
+The base catalog on every instance includes:
+
+| Code | When it is used |
+| --- | --- |
+| `VALIDATION_ERROR` | A validator rejects an invoice. |
+| `INVALID_DATA_TYPE` | Invoice data does not match a data schema, including while parsing. |
+| `PROFILE_NOT_FOUND` | A requested profile is not registered. |
+| `PLUGIN_NOT_FOUND` | A requested plugin is not registered. |
+
+Plugins add their own codes. See the [templates](/docs/plugins/templates), [magic bytes](/docs/plugins/magic-bytes), [Mustang](/docs/plugins/validators/mustang), [XSD](/docs/plugins/validators/xsd), and [TRAFFIQX](/docs/plugins/traffiqx) guides for their error codes.
+
+## Report errors
+
+The default console reporter is enabled unless you set `diagnostics.defaultReporter.enabled` to `false`. It uses the instance logger and prints the code, message, and available fix, sources, and documentation link. Add custom reporters with `diagnostics.reporters`:
+
+```ts title="invoicer.ts"
+export const invoicer = zugferd({
+  profiles: [en16931],
+  diagnostics: {
+    defaultReporter: {
+      enabled: true,
+    },
+    reporters: [
+      (error) => {
+        sendToErrorService({
+          code: error.code,
+          message: error.message,
+          data: error.data,
+        });
+      },
+    ],
+  },
+});
+```
+
+Custom reporters can return a promise. Built-in coded errors are passed to reporters through `ZugferdError.from()`. Custom plugin authors can use this method to report their own codes. A reporter that throws or rejects does not replace the original error or stop other reporters.
+
+Set `defaultReporter.formatter` to customize the console message or `defaultReporter.logger` to choose its logging function. Disabling the default reporter does not disable custom reporters.

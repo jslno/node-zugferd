@@ -34,6 +34,10 @@ export class ZugferdError<
 	readonly data: Data;
 	readonly sources: string[] | undefined;
 
+	get message() {
+		return this.reason;
+	}
+
 	constructor(
 		init: {
 			code: Code;

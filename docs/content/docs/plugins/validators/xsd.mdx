@@ -4,7 +4,7 @@ title: XSD
 description: Validate invoice XML against an XML Schema in-process.
 ---
 
-The XSD plugin checks invoice XML against an XML Schema. Validation runs inside the current JavaScript runtime, with no Java runtime. A valid document resolves with no value. An invalid document throws [`ZugferdError`](#findings).
+The XSD plugin checks invoice XML against an XML Schema. Validation runs inside the current JavaScript runtime, with no Java runtime. A valid document resolves with no value. An invalid document throws a coded [`ZugferdError`](/docs/reference/errors).
 
 Bundled schemas are embedded as source text, so validation also works in runtimes without a filesystem, such as Cloudflare Workers.
 
@@ -77,7 +77,6 @@ export const invoicer = zugferd({
 
 ```ts title="validate.ts"
 import { readFile } from "node:fs/promises";
-import { ZugferdError } from "@node-zugferd/core/error";
 import { invoicer } from "./invoicer";
 
 try {
@@ -86,8 +85,8 @@ try {
     await readFile("factur-x.xml", "utf-8"),
   );
 } catch (error) {
-  if (error instanceof ZugferdError) {
-    console.error(error.message);
+  if (invoicer.$ERROR_CODES.VALIDATION_ERROR.is(error)) {
+    console.error(error.code, error.message);
   } else {
     throw error;
   }
@@ -199,17 +198,14 @@ export const invoicer = zugferd({
 });
 ```
 
-## Findings
+## Errors
 
-A schema violation throws `ZugferdError`. `error.message` is the message from the XSD validator.
+| Code | When it occurs | Details |
+| --- | --- | --- |
+| `VALIDATION_ERROR` | The XML does not pass schema validation. | `message` contains the message from the XSD validator. |
+| `MISSING_XSD_SCHEMA` | `validate` is called for a profile id without a schema entry. | `fix` directs you to provide a custom schema. Add a [`schemaMap`](#custom-schemas) entry for that id. |
 
-A call to `validate` for a profile id with no schema throws `ZugferdError` with the message `No XSD schema found for profile "<id>". Please provide a custom schema file name in the plugin options.` Add a [`schemaMap`](#custom-schemas) entry for that id.
-
-## Compared to Mustang
-
-XSD runs inside the Node.js process and needs no Java runtime. That makes it faster than [Mustang](/docs/plugins/validators/mustang), which starts a Java process for every check.
-
-XSD checks the document against its XML Schema: which elements are present, how often they appear, and which types they use. Profile business rules are covered by Mustang.
+These codes are available on `invoicer.$ERROR_CODES`. See the [error reference](/docs/reference/errors) for coded error handling.
 
 ## Options
 
@@ -230,3 +226,9 @@ XSD checks the document against its XML Schema: which elements are present, how 
 		},
 	}}
 />
+
+## Compared to Mustang
+
+XSD runs inside the Node.js process and needs no Java runtime. That makes it faster than [Mustang](/docs/plugins/validators/mustang), which starts a Java process for every check.
+
+XSD checks the document against its XML Schema: which elements are present, how often they appear, and which types they use. Profile business rules are covered by Mustang.
