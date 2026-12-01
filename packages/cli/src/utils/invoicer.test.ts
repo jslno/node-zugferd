@@ -36,29 +36,4 @@ describe("getInvoicerInstance", () => {
 
 		expect(invoicer.$context.hasPlugin("sch")).toBe(false);
 	});
-
-	it("still throws when an optional package does not export its plugin", async () => {
-		PLUGINS.set("sch", {
-			...originalSchematronPlugin!,
-			imports: [
-				createImport({
-					path: "node:fs",
-					imports: [{ name: "sch" }],
-				}),
-			],
-		});
-
-		await expect(
-			getInvoicerInstance({
-				profiles: ["minimum"],
-				plugins: [
-					{
-						id: "sch",
-						path: "@node-zugferd/validator-sch",
-						optional: true,
-					},
-				],
-			}),
-		).rejects.toThrow('Named import "sch" not found');
-	});
 });

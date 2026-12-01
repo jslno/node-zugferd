@@ -3,7 +3,7 @@ import { ZugferdError } from "./error";
 import { consoleReporter, reportZugferdError } from "./reporter";
 
 describe("reportZugferdError", () => {
-	it("passes the formatted error as the logger message", () => {
+	it("passes the formatted error as the logger message", async () => {
 		const error = new ZugferdError({
 			code: "TEST_E001",
 			reason: "Reported",
@@ -11,14 +11,14 @@ describe("reportZugferdError", () => {
 		});
 		const logger = vi.fn();
 
-		consoleReporter({ logger })(error);
+		await consoleReporter({ logger })(error);
 
 		expect(logger).toHaveBeenCalledWith(
 			"[TEST_E001] Reported\n└ fix: Try again",
 		);
 	});
 
-	it("passes the cause separately to the logger", () => {
+	it("passes the cause separately to the logger", async () => {
 		const cause = new Error("Underlying failure");
 		const error = new ZugferdError({
 			code: "TEST_E002",
@@ -27,7 +27,7 @@ describe("reportZugferdError", () => {
 		});
 		const logger = vi.fn();
 
-		consoleReporter({ logger })(error);
+		await consoleReporter({ logger })(error);
 
 		expect(logger).toHaveBeenCalledWith("[TEST_E002] Reported", cause);
 	});
