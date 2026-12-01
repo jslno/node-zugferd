@@ -57,6 +57,11 @@ export function reportZugferdError(
 	reporters: readonly ZugferdErrorReporter[] | undefined,
 ): void {
 	for (const reporter of reporters ?? []) {
-		void reporter(error);
+		try {
+			const result = reporter(error);
+			if (result !== undefined) {
+				void Promise.resolve(result).catch(() => {});
+			}
+		} catch {}
 	}
 }
