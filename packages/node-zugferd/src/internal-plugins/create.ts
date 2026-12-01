@@ -12,6 +12,7 @@ import {
 	createBuildHelper,
 	NODE_ZUGFERD_VERSION,
 } from "@node-zugferd/core";
+import { BASE_ERROR_CODES, ZugferdError } from "@node-zugferd/core/error";
 import type { InferInput } from "@node-zugferd/data-types";
 import { parseAsync } from "@node-zugferd/data-types";
 import type { PDFDocument } from "pdf-lib";
@@ -87,7 +88,15 @@ export const create = <const ZugferdOptions extends ZFOptions>(
 					const { schema, rules, ...p } = profile;
 					await profile.rules(input, {
 						error(id, message) {
-							throw new Error(message, { cause: id });
+							throw ZugferdError.from(
+								ctx,
+								BASE_ERROR_CODES.VALIDATION_ERROR({
+									data: {
+										id,
+										message,
+									},
+								}),
+							);
 						},
 						profile: p,
 					});
