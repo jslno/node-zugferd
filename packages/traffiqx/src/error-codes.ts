@@ -1,9 +1,5 @@
 import { defineErrorCodes } from "@node-zugferd/core/error";
 
-const formatDocumentSize = (bytes: number) => {
-	return "";
-};
-
 export const TRAFFIQX_ERROR_CODES = defineErrorCodes((c) => ({
 	UNKNOWN_TRAFFIQX_PROVIDER: c.errorCode({
 		reason: ({ id }) => `Unknown TRAFFIQX provider "${id}"`,
@@ -14,7 +10,7 @@ export const TRAFFIQX_ERROR_CODES = defineErrorCodes((c) => ({
 	TRAFFIQX_DOCUMENT_TOO_LARGE: c.errorCode({
 		reason: "The document is too large to upload.",
 		fix: ({ maxSize }) =>
-			`Keep the document size smaller than ${formatDocumentSize(maxSize)}.`,
+			`Keep the document size at or below ${maxSize} bytes.`,
 		$InferData: {} as {
 			maxSize: number;
 		},

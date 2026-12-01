@@ -160,16 +160,22 @@ type NonNever<T> = [T] extends [never] ? never : T;
 type MergeErrorCatalogTuple<
 	T extends readonly unknown[],
 	Acc extends ErrorCatalogTuple = DefaultErrorCodes,
-> = T extends readonly [infer Head, ...infer Rest]
-	? MergeErrorCatalogTuple<
-			Rest,
-			[NonNever<Head>] extends [never]
+> = T extends readonly []
+	? Acc
+	: T extends readonly [infer Head, ...infer Rest]
+		? MergeErrorCatalogTuple<
+				Rest,
+				[NonNever<Head>] extends [never]
+					? Acc
+					: Head extends AnyErrorCatalog
+						? readonly [...Acc, Head]
+						: Acc
+			>
+		: T extends readonly (infer Element)[]
+			? [Element] extends [never]
 				? Acc
-				: Head extends AnyErrorCatalog
-					? readonly [...Acc, Head]
-					: Acc
-		>
-	: Acc;
+				: MergeErrorCatalogTuple<readonly [Element], Acc>
+			: Acc;
 
 type InferErrorCodes<Opts extends ZugferdOptions> =
 	MergeErrorCatalogTuple<PluginErrorCatalogs<Opts>> extends readonly [

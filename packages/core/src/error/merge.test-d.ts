@@ -44,3 +44,27 @@ test("mergeErrorCodes is() narrows merged codes", () => {
 		expectTypeOf(value.code).toEqualTypeOf<"CORE_E001" | "PARSE_E001">();
 	}
 });
+
+test("mergeErrorCodes uses the last catalog handle for duplicate codes", () => {
+	const first = defineErrorCodes((ctx) => ({
+		DUPLICATE: ctx.errorCode({
+			reason: "first",
+			$InferData: {} as { id: string },
+		}),
+	}));
+	const second = defineErrorCodes((ctx) => ({
+		DUPLICATE: ctx.errorCode({
+			reason: "second",
+			$InferData: {} as { name: string },
+		}),
+	}));
+
+	const errors = mergeErrorCodes(first, second);
+	const error = errors.DUPLICATE({ data: { name: "later" } });
+
+	expectTypeOf(error).toEqualTypeOf<
+		ZugferdError<"DUPLICATE", { name: string }>
+	>();
+	// @ts-expect-error The first catalog handle must not remain callable.
+	errors.DUPLICATE({ data: { id: "earlier" } });
+});

@@ -48,6 +48,23 @@ describe("defineErrorCodes", () => {
 		expect(error.sources).toEqual(["invoice.xml"]);
 	});
 
+	it("provides an empty object to dynamic fields for optional data", () => {
+		const errors = defineErrorCodes(({ errorCode }) => ({
+			OPTIONAL_DATA: errorCode({
+				reason: (data: { detail?: string }) => data.detail ?? "Failed",
+				fix: (data: { detail?: string }) =>
+					data.detail ? `Fix ${data.detail}` : "Fix the issue",
+				$InferData: {} as { detail?: string },
+			}),
+		}));
+
+		const error = errors.OPTIONAL_DATA();
+
+		expect(error.reason).toBe("Failed");
+		expect(error.fix).toBe("Fix the issue");
+		expect(error.data).toBeUndefined();
+	});
+
 	it("resolves docs against docsBaseUrl", () => {
 		const errors = defineErrorCodes(
 			{

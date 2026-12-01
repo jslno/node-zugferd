@@ -225,7 +225,9 @@ describe("traffiqx plugin", () => {
 		);
 		await expect(
 			actions.upload({ traffiqxId: "client", data: new Uint8Array(104857601) }),
-		).rejects.toThrow("too large");
+		).rejects.toMatchObject({
+			fix: "Keep the document size at or below 104857600 bytes.",
+		});
 	});
 
 	it("uploads structured XML and PDF in separate correctly typed multipart fields", async () => {

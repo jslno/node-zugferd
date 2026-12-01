@@ -86,12 +86,13 @@ export function defineErrorCodes<
 		const handle = (
 			props: { data?: unknown } & ZugferdErrorCallParams = {},
 		) => {
+			const data = props.data ?? ("$InferData" in definition ? {} : undefined);
 			return new ZugferdError({
 				code,
-				reason: resolveValue(definition.reason, props.data),
+				reason: resolveValue(definition.reason, data),
 				fix:
 					definition.fix !== undefined
-						? resolveValue(definition.fix, props.data)
+						? resolveValue(definition.fix, data)
 						: undefined,
 				docs: resolveDocsUrl(definition, options?.docsBaseUrl),
 				...props,

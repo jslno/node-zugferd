@@ -59,3 +59,24 @@ test("zugferd merges typed plugin error codes", () => {
 		>();
 	}
 });
+
+test("zugferd infers plugin error codes from a predeclared array", () => {
+	const pluginCodes = defineErrorCodes((ctx) => ({
+		ARRAY_E001: ctx.errorCode({
+			reason: (data: { id: string }) => `Array plugin error: ${data.id}`,
+			$InferData: {} as { id: string },
+		}),
+	}));
+	const plugins = [{ id: "array-plugin", $ERROR_CODES: pluginCodes }];
+
+	const z = zugferd({
+		profiles: [],
+		plugins,
+	});
+
+	const error = z.$ERROR_CODES.ARRAY_E001({ data: { id: "invoice-1" } });
+
+	expectTypeOf(error).toEqualTypeOf<
+		ZugferdError<"ARRAY_E001", { id: string }>
+	>();
+});

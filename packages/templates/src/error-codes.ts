@@ -1,5 +1,5 @@
 import type { StandardSchemaV1 } from "@node-zugferd/core";
-import { defineErrorCodes } from "@node-zugferd/core/error";
+import { defineErrorCodes, formatIssuePath } from "@node-zugferd/core/error";
 
 export const TEMPLATES_ERROR_CODES = defineErrorCodes(
 	(c) => ({
@@ -20,7 +20,7 @@ export const TEMPLATES_ERROR_CODES = defineErrorCodes(
 				const formattedIssues = issues
 					.map(
 						(issue) =>
-							` - ${issue.path?.length ? `[${issue.path.join(".")}] ` : ""}${issue.message}`,
+							` - ${issue.path?.length ? `[${formatIssuePath(issue.path)}] ` : ""}${issue.message}`,
 					)
 					.join("\n");
 				return `Validation failed with the following issues:\n${formattedIssues}`;

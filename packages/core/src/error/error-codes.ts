@@ -2,6 +2,20 @@ import type { StandardSchemaV1 } from "@standard-schema/spec";
 import type { BaseIssue } from "../data-types";
 import { defineErrorCodes } from "./define";
 
+export function formatIssuePath(path: readonly unknown[] | undefined): string {
+	if (!path?.length) return "";
+
+	return path
+		.map((segment) => {
+			const key =
+				typeof segment === "object" && segment !== null && "key" in segment
+					? segment.key
+					: segment;
+			return String(key);
+		})
+		.join(".");
+}
+
 export const BASE_ERROR_CODES = defineErrorCodes(
 	(c) => ({
 		VALIDATION_ERROR: c.errorCode({
@@ -29,7 +43,7 @@ export const BASE_ERROR_CODES = defineErrorCodes(
 				const formattedIssues = issues
 					.map(
 						(issue) =>
-							` - ${issue.path?.length ? `[${issue.path.join(".")}] ` : ""}${issue.message}`,
+							` - ${issue.path?.length ? `[${formatIssuePath(issue.path)}] ` : ""}${issue.message}`,
 					)
 					.join("\n");
 				return `Parsing failed with the following issues:\n${formattedIssues}`;

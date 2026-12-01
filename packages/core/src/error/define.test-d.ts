@@ -50,6 +50,20 @@ test("defineErrorCodes supports no-data codes", () => {
 	errors.PLAIN({ data: { nope: true } });
 });
 
+test("defineErrorCodes permits optional data", () => {
+	const errors = defineErrorCodes((ctx) => ({
+		OPTIONAL: ctx.errorCode({
+			reason: (data: { detail?: string }) => data.detail ?? "Failed",
+			$InferData: {} as { detail?: string },
+		}),
+	}));
+
+	const error = errors.OPTIONAL();
+	expectTypeOf(error).toEqualTypeOf<
+		ZugferdError<"OPTIONAL", { detail?: string }>
+	>();
+});
+
 test("catalog is() narrows by code", () => {
 	const errors = defineErrorCodes({
 		A: { reason: "a" },

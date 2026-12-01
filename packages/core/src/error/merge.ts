@@ -7,16 +7,24 @@ type GuardOf<Catalog> = Catalog extends {
 	? Error
 	: never;
 
-type UnionToIntersection<Union> = (
-	Union extends unknown
-		? (value: Union) => void
-		: never
-) extends (value: infer Intersection) => void
-	? Intersection
-	: never;
+type CatalogKeys<Catalog> =
+	Catalog extends Record<infer Key, unknown> ? Extract<Key, string> : never;
+
+type MergeCatalogTypes<
+	Catalogs extends readonly AnyErrorCatalog[],
+	Acc = {},
+> = Catalogs extends readonly [
+	infer Catalog extends AnyErrorCatalog,
+	...infer Rest extends readonly AnyErrorCatalog[],
+]
+	? MergeCatalogTypes<
+			Rest,
+			Omit<Acc, CatalogKeys<Catalog> | "is"> & Omit<Catalog, "is">
+		>
+	: Acc;
 
 export type MergedErrorCatalogs<Catalogs extends readonly AnyErrorCatalog[]> =
-	Omit<UnionToIntersection<Catalogs[number]>, "is"> & {
+	MergeCatalogTypes<Catalogs> & {
 		is(error: unknown): error is GuardOf<Catalogs[number]>;
 	};
 

@@ -136,6 +136,7 @@ export const templates = <
 				}) as unknown as TemplateFn,
 			};
 		},
+		$ERROR_CODES: TEMPLATES_ERROR_CODES,
 		$Infer: {} as {
 			DefaultTemplate: DefaultTemplate;
 			Templates: T;
