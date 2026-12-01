@@ -2280,7 +2280,20 @@ importers:
         specifier: 'catalog:'
         version: 0.23.5(@arethetypeswrong/core@0.18.5)(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)
 
+  packages/validators/en-16931-schematron-definition:
+    devDependencies:
+      '@node-zugferd/validator-sch':
+        specifier: workspace:*
+        version: link:../sch
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.5(@arethetypeswrong/core@0.18.5)(oxc-resolver@11.24.2)(publint@0.3.25)(tsx@4.23.15)(typescript@6.0.3)
+
   packages/validators/kosit-schematron-definition:
+    dependencies:
+      '@node-zugferd/en-16931-schematron-definition':
+        specifier: workspace:*
+        version: link:../en-16931-schematron-definition
     devDependencies:
       '@node-zugferd/validator-sch':
         specifier: workspace:*

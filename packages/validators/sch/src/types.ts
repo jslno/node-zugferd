@@ -23,7 +23,7 @@ export type FileSchema = {
 };
 
 export type SchemaMapEntry = InlineSchema | FileSchema;
-export type SchemaMap = Record<string, SchemaMapEntry>;
+export type SchemaMap = Record<string, SchemaMapEntry | SchemaMapEntry[]>;
 
 export type SCHOptions = {
 	/**

@@ -4,6 +4,9 @@
   "references": [
     {
       "path": "../sch/tsconfig.json"
+    },
+    {
+      "path": "../en-16931-schematron-definition/tsconfig.json"
     }
   ]
 }

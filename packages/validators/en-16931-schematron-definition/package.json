@@ -1,0 +1,36 @@
+{
+  "name": "@node-zugferd/en-16931-schematron-definition",
+  "version": "1.0.0-beta.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jslno/node-zugferd.git",
+    "directory": "packages/validators/en-16931-schematron-definition"
+  },
+  "homepage": "https://node-zugferd.com/docs/plugins/validators/sch",
+  "type": "module",
+  "license": "MIT",
+  "main": "dist/index.mjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.mts",
+  "scripts": {
+    "build": "tsdown --config-loader tsx",
+    "dev": "tsdown --watch --config-loader tsx",
+    "lint:package": "publint run --strict --pack false",
+    "lint:types": "attw --profile esm-only --pack .",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "devDependencies": {
+    "@node-zugferd/validator-sch": "workspace:*",
+    "tsdown": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "dev-source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}

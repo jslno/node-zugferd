@@ -359,7 +359,9 @@ export const sch = <ZugferdOptions extends ZFOptions, Opts extends SCHOptions>(
 				: never
 			: never;
 
-	const getSchema = (profileId: string): SchemaMapEntry | undefined => {
+	const getSchema = (
+		profileId: string,
+	): SchemaMapEntry | SchemaMapEntry[] | undefined => {
 		return opts.schemaMap[profileId as SupportedProfileId];
 	};
 
@@ -378,36 +380,39 @@ export const sch = <ZugferdOptions extends ZFOptions, Opts extends SCHOptions>(
 			);
 		}
 
-		const loaded = loadSchema(schema);
 		const xml = decodeInput(input);
 
-		try {
-			const documentPool = await createDocumentPool(loaded);
-			const result = await SaxonJS.transform(
-				{
-					...(loaded.stylesheetFileName === undefined
-						? { stylesheetText: loaded.stylesheetText ?? "" }
-						: { stylesheetFileName: loaded.stylesheetFileName }),
-					sourceText: xml,
-					sourceType: "xml",
-					destination: "serialized",
-					documentPool,
-				},
-				"async",
-			);
+		for (const entry of Array.isArray(schema) ? schema : [schema]) {
+			const loaded = loadSchema(entry);
 
-			const svrl =
-				typeof result.principalResult === "string"
-					? result.principalResult
-					: String(result.principalResult ?? "");
-			const findings = await collectFindings(svrl);
-			if (findings.length > 0) {
-				throw BASE_ERROR_CODES.VALIDATION_ERROR({
-					data: { message: findings.join("\n\n") },
-				});
+			try {
+				const documentPool = await createDocumentPool(loaded);
+				const result = await SaxonJS.transform(
+					{
+						...(loaded.stylesheetFileName === undefined
+							? { stylesheetText: loaded.stylesheetText ?? "" }
+							: { stylesheetFileName: loaded.stylesheetFileName }),
+						sourceText: xml,
+						sourceType: "xml",
+						destination: "serialized",
+						documentPool,
+					},
+					"async",
+				);
+
+				const svrl =
+					typeof result.principalResult === "string"
+						? result.principalResult
+						: String(result.principalResult ?? "");
+				const findings = await collectFindings(svrl);
+				if (findings.length > 0) {
+					throw BASE_ERROR_CODES.VALIDATION_ERROR({
+						data: { message: findings.join("\n\n") },
+					});
+				}
+			} catch (error) {
+				throw ZugferdError.from(ctx, toZugferdError(error));
 			}
-		} catch (error) {
-			throw ZugferdError.from(ctx, toZugferdError(error));
 		}
 	};
 

@@ -167,6 +167,19 @@ An entry uses one of two forms:
 - `content` with optional `imports` keeps the stylesheet in memory. Use this with a bundler or in runtimes without a filesystem.
 - `path` with optional `dir` reads the stylesheet from disk at validation time. `dir` is the folder used to resolve XML resources referenced by the stylesheet, and defaults to the directory of `path`.
 
+A profile can map to one schema entry or an array of entries. When an array is provided, schemas are validated in order. Validation stops and fails if a schema reports findings; it succeeds only when all schemas pass.
+
+```ts title="invoicer.ts"
+sch({
+  schemaMap: {
+    "en-16931": [
+      { path: "./schemas/en-16931.sef.json" },
+      { path: "./schemas/local-rules.sef.json" },
+    ],
+  },
+});
+```
+
 ```ts title="invoicer.ts"
 import compiledRules from "./schemas/rules.sef.json?raw";
 import codeList from "./schemas/codedb.xml?raw";

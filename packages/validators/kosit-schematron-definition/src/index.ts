@@ -1,6 +1,7 @@
 /// <reference path="./virtual-schemas.d.ts" />
 
 import schemaSources from "virtual:node-zugferd/kosit-sch-schemas";
+import { en16931Sch } from "@node-zugferd/en-16931-schematron-definition";
 import type { SchemaMap, SchemaMapEntry } from "@node-zugferd/validator-sch";
 
 const getBundledSchema = (schemaName: string): SchemaMapEntry => {
@@ -15,7 +16,10 @@ const getBundledSchema = (schemaName: string): SchemaMapEntry => {
 };
 
 export const kositSchDefinitions = {
-	xrechnung: getBundledSchema("XRechnung-CII-validation.sef.json"),
+	xrechnung: [
+		en16931Sch,
+		getBundledSchema("XRechnung-CII-validation.sef.json"),
+	],
 } as const satisfies SchemaMap;
 
 export default kositSchDefinitions;

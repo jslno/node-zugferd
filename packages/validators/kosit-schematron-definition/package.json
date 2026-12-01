@@ -19,6 +19,9 @@
     "lint:types": "attw --profile esm-only --pack .",
     "typecheck": "tsc --project tsconfig.json"
   },
+  "dependencies": {
+    "@node-zugferd/en-16931-schematron-definition": "workspace:*"
+  },
   "devDependencies": {
     "@node-zugferd/validator-sch": "workspace:*",
     "tsdown": "catalog:"

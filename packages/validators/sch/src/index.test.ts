@@ -190,6 +190,41 @@ describe("sch", () => {
 		).resolves.toBeUndefined();
 	});
 
+	it("validates every schema in a profile schema list", async () => {
+		const { ctx } = context();
+		const schema = {
+			content: schemaSources[bundledSchemas.minimum] ?? "",
+			imports: schemaSources,
+		};
+		const transform = vi
+			.spyOn(SaxonJS, "transform")
+			.mockResolvedValueOnce({
+				principalResult:
+					'<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"/>',
+			} as never)
+			.mockResolvedValueOnce({
+				principalResult:
+					'<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><svrl:failed-assert><svrl:text>second schema failed</svrl:text></svrl:failed-assert></svrl:schematron-output>',
+			} as never);
+
+		try {
+			await expect(
+				validate(
+					sch({ schemaMap: { multi: [schema, schema] } }),
+					ctx,
+					"multi",
+					validMinimumInvoice,
+				),
+			).rejects.toMatchObject({
+				code: BASE_ERROR_CODES.VALIDATION_ERROR.code,
+				message: expect.stringContaining("second schema failed"),
+			});
+			expect(transform).toHaveBeenCalledTimes(2);
+		} finally {
+			transform.mockRestore();
+		}
+	});
+
 	it("resolves the codedb dependency referenced by a bundled SEF", async () => {
 		const { ctx } = context();
 		const transform = vi.spyOn(SaxonJS, "transform");
