@@ -1,4 +1,4 @@
-import { ZugferdValidationError } from "@node-zugferd/core/error";
+import { BASE_ERROR_CODES, ZugferdError } from "@node-zugferd/core/error";
 import { describe, expect, it, vi } from "vitest";
 import type { DataTypeContext } from "../context";
 import { withContext } from "../context";
@@ -11,15 +11,17 @@ describe("parse", () => {
 	});
 
 	it("throws the collected issues", () => {
-		expect(() => parse(text(), 1)).toThrow(ZugferdValidationError);
+		expect(() => parse(text(), 1)).toThrow(ZugferdError);
 		try {
 			parse(text(), 1);
 		} catch (error) {
-			expect(error).toBeInstanceOf(ZugferdValidationError);
-			expect((error as ZugferdValidationError).issues[0]).toMatchObject({
-				kind: "schema",
-				type: "string",
-			});
+			expect(BASE_ERROR_CODES.INVALID_DATA_TYPE.is(error)).toBe(true);
+			if (BASE_ERROR_CODES.INVALID_DATA_TYPE.is(error)) {
+				expect(error.data.issues[0]).toMatchObject({
+					kind: "schema",
+					type: "string",
+				});
+			}
 		}
 	});
 });
