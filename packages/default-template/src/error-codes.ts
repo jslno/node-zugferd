@@ -6,6 +6,7 @@ export const DEFAULT_TEMPLATE_ERROR_CODES = defineErrorCodes(
 			reason: ({ id }) => `Unsupported profile "${id}".`,
 			fix: ({ supportedProfiles }) =>
 				`Supported profiles are: ${supportedProfiles.join(", ")}`,
+			docs: "/docs/plugins/templates#options",
 			$InferData: {} as {
 				id: string;
 				supportedProfiles: readonly string[];
@@ -15,6 +16,7 @@ export const DEFAULT_TEMPLATE_ERROR_CODES = defineErrorCodes(
 			reason: ({ locale }) => `Unsupported locale "${locale}".`,
 			fix: ({ supportedLocales }) =>
 				`Supported locales are: ${supportedLocales.join(", ")}`,
+			docs: "/docs/plugins/templates#options",
 			$InferData: {} as {
 				locale: string;
 				supportedLocales: string[];
