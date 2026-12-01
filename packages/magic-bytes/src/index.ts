@@ -1,6 +1,7 @@
 import type { ZugferdPlugin } from "@node-zugferd/core";
 import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
 import { ZugferdError } from "@node-zugferd/core/error";
+import { MAGIC_BYTES_ERROR_CODES } from "./error-codes";
 import { defaultMimeTypes, verifyMagicBytes } from "./mime-types";
 import type { MagicBytesOptions } from "./types";
 
@@ -33,7 +34,10 @@ export const magicBytes = (options?: MagicBytesOptions | undefined) => {
 					advanced: {
 						handleBinaryObject: async (ctx) => {
 							if (!verifyMagicBytes(ctx.data, mimeTypes)) {
-								throw new ZugferdError("Unsupported file type");
+								throw ZugferdError.from(
+									ctx.context,
+									MAGIC_BYTES_ERROR_CODES.UNSUPPORTED_FILE_TYPE(),
+								);
 							}
 
 							await ctx.context.options.advanced?.handleBinaryObject?.(ctx);
@@ -43,6 +47,7 @@ export const magicBytes = (options?: MagicBytesOptions | undefined) => {
 			};
 		},
 		options: opts,
+		$ERROR_CODES: MAGIC_BYTES_ERROR_CODES,
 	} satisfies ZugferdPlugin;
 };
 

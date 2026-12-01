@@ -3,7 +3,6 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { ZugferdError } from "@node-zugferd/core/error";
 import { createLogger } from "@node-zugferd/core/utils";
 import which from "which";
 import { __dirname } from "./isomorph";
@@ -24,7 +23,7 @@ export async function setup(args?: string[]) {
 					? process.env.JAVA_HOME + "/bin"
 					: undefined,
 			}).catch((err) => {
-				throw new ZugferdError(
+				throw new Error(
 					"Java runtime (JRE) is required to run the Mustang validator.",
 					err,
 				);
@@ -71,9 +70,7 @@ async function downloadMustang() {
 
 	if (!asset) {
 		if (!hasMustangCLI) {
-			throw new ZugferdError(
-				"Failed to find Mustang CLI asset in the latest release",
-			);
+			throw new Error("Failed to find Mustang CLI asset in the latest release");
 		}
 
 		logger.warn(
@@ -105,7 +102,7 @@ async function downloadMustang() {
 	logger.debug(`GitHub status: ${response.status}`);
 	logger.debug(response.headers.get("x-ratelimit-remaining") ?? "");
 	if (!response.ok || !response.body) {
-		throw new ZugferdError(
+		throw new Error(
 			`Failed to download Mustang CLI: ${response.statusText} (${response.status})`,
 		);
 	}
@@ -155,7 +152,7 @@ async function fetchReleases(data: {
 		},
 	});
 	if (!response.ok) {
-		throw new ZugferdError(
+		throw new Error(
 			`Failed to fetch release info: ${response.statusText} (${response.status})`,
 		);
 	}

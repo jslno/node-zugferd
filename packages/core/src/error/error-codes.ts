@@ -7,6 +7,7 @@ export const BASE_ERROR_CODES = defineErrorCodes(
 			$InferData: {} as {
 				id?: string | undefined;
 				message: string;
+				issues?: unknown[] | undefined;
 			},
 		}),
 		PROFILE_NOT_FOUND: c.errorCode({

@@ -1,7 +1,8 @@
 import type { Awaitable, ZugferdPlugin } from "@node-zugferd/core";
 import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
-import { ZugferdError, ZugferdValidationError } from "@node-zugferd/core/error";
+import { ZugferdError } from "@node-zugferd/core/error";
 import type { PDFDocument } from "pdf-lib";
+import { TEMPLATES_ERROR_CODES } from "./error-codes";
 import type { Template, TemplateContext, TemplatesOptions } from "./types";
 
 declare module "@node-zugferd/core" {
@@ -34,7 +35,7 @@ export const templates = <
 	return {
 		id: "templates",
 		version: NODE_ZUGFERD_VERSION,
-		actions: () => {
+		actions: (ctx) => {
 			type TemplateFnResult = (
 				ctx: TemplateContext,
 			) => Promise<PDFDocument | string | ArrayBuffer | Uint8Array>;
@@ -78,8 +79,14 @@ export const templates = <
 						(typeof nameOrProps === "object" && nameOrProps !== null)
 					) {
 						if (!options.defaultTemplate) {
-							throw new ZugferdError(
-								"No template name provided and no default template configured.",
+							throw ZugferdError.from(
+								ctx,
+								TEMPLATES_ERROR_CODES.INVALID_TEMPLATES_CONFIG({
+									data: {
+										message:
+											"No template name provided and no default template configured.",
+									},
+								}),
 							);
 						}
 						name = options.defaultTemplate;
@@ -94,8 +101,11 @@ export const templates = <
 							typeof name === "function" ? await name(ctx) : name;
 						const template = options.templates[templateName];
 						if (!template) {
-							throw new ZugferdError(
-								`Template "${templateName}" not found in templates configuration.`,
+							throw ZugferdError.from(
+								ctx.context,
+								TEMPLATES_ERROR_CODES.TEMPLATE_NOT_FOUND({
+									data: { name: templateName },
+								}),
 							);
 						}
 						const {
@@ -106,7 +116,14 @@ export const templates = <
 						if (propsSchema) {
 							const result = await propsSchema["~standard"].validate(props);
 							if (result.issues) {
-								throw new ZugferdValidationError(result.issues);
+								throw ZugferdError.from(
+									ctx.context,
+									TEMPLATES_ERROR_CODES.INVALID_TEMPLATE_PROPS({
+										data: {
+											issues: result.issues,
+										},
+									}),
+								);
 							}
 							props = result.value;
 						}

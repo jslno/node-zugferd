@@ -4,6 +4,7 @@ import type { ZugferdPlugin } from "@node-zugferd/core";
 import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
 import { ZugferdError } from "@node-zugferd/core/error";
 import type { StandardSchemaV1 } from "@standard-schema/spec";
+import { TRAFFIQX_ERROR_CODES } from "./error-codes";
 import type {
 	TraffiqxAccessTokenInput,
 	TraffiqxAccessTokenInputContext,
@@ -46,7 +47,7 @@ export const traffiqx = <
 	return {
 		id: "traffiqx",
 		version: NODE_ZUGFERD_VERSION,
-		actions: () => {
+		actions: (ctx) => {
 			type ProviderInput =
 				Provider extends Array<TraffiqxProvider>
 					? {
@@ -71,22 +72,32 @@ export const traffiqx = <
 				if (!Array.isArray(opts.provider)) {
 					const provider: TraffiqxProvider = opts.provider;
 					if (input.providerId && input.providerId !== provider.providerId) {
-						throw new ZugferdError(
-							`Unknown TRAFFIQX provider "${input.providerId}"`,
+						throw ZugferdError.from(
+							ctx,
+							TRAFFIQX_ERROR_CODES.UNKNOWN_TRAFFIQX_PROVIDER({
+								data: {
+									id: input.providerId,
+								},
+							}),
 						);
 					}
 					return provider;
 				} else {
 					if (!input.providerId) {
-						throw new ZugferdError("Field `providerId` is required.");
+						throw new TypeError("Field `providerId` is required.");
 					}
 					const provider = opts.provider.find(
 						(provider) => input.providerId === provider.providerId,
 					);
 
 					if (!provider) {
-						throw new ZugferdError(
-							`Unknown TRAFFIQX provider "${input.providerId}"`,
+						throw ZugferdError.from(
+							ctx,
+							TRAFFIQX_ERROR_CODES.UNKNOWN_TRAFFIQX_PROVIDER({
+								data: {
+									id: input.providerId,
+								},
+							}),
 						);
 					}
 
@@ -101,8 +112,9 @@ export const traffiqx = <
 				const accessTokenInput = fn ?? opts.accessToken;
 
 				if (!accessTokenInput) {
-					throw new ZugferdError(
-						"accessToken is required for uploads. Add it to the input or plugin options",
+					throw ZugferdError.from(
+						ctx,
+						TRAFFIQX_ERROR_CODES.MISSING_TRAFFIQX_ACCESS_TOKEN(),
 					);
 				}
 
@@ -177,12 +189,10 @@ export const traffiqx = <
 								: undefined;
 
 							if (fromDate && Number.isNaN(fromDate.getTime())) {
-								throw new ZugferdError(
-									"Field `from_date` must be a valid date.",
-								);
+								throw new TypeError("Field `from_date` must be a valid date.");
 							}
 							if (toDate && Number.isNaN(toDate.getTime())) {
-								throw new ZugferdError("Field `to_date` must be a valid date.");
+								throw new TypeError("Field `to_date` must be a valid date.");
 							}
 
 							const token = getAccessToken(
@@ -471,8 +481,14 @@ export const traffiqx = <
 							type: "application/pdf",
 							base64DecodeString: true,
 						});
-						if (data.size > 104857600) {
-							throw new ZugferdError("The document is too large to upload.");
+						const maxSize = 104857600;
+						if (data.size > maxSize) {
+							throw ZugferdError.from(
+								ctx,
+								TRAFFIQX_ERROR_CODES.TRAFFIQX_DOCUMENT_TOO_LARGE({
+									data: { maxSize },
+								}),
+							);
 						}
 						body.set("data", data);
 
@@ -523,8 +539,16 @@ export const traffiqx = <
 						const data = toBlob(input.data, {
 							type: "application/xml",
 						});
-						if (data.size > 104857600) {
-							throw new ZugferdError("The document is too large to upload.");
+						const maxSize = 104857600;
+						if (data.size > maxSize) {
+							throw ZugferdError.from(
+								ctx,
+								TRAFFIQX_ERROR_CODES.TRAFFIQX_DOCUMENT_TOO_LARGE({
+									data: {
+										maxSize,
+									},
+								}),
+							);
 						}
 						body.set(
 							"data",
@@ -568,5 +592,6 @@ export const traffiqx = <
 			};
 		},
 		options: opts as NoInfer<typeof opts>,
+		$ERROR_CODES: TRAFFIQX_ERROR_CODES,
 	} satisfies ZugferdPlugin;
 };
