@@ -11,7 +11,14 @@ const getBundledSchema = (schemaName: string): SchemaMapEntry => {
 		);
 	}
 
-	return { content, imports: schemaSources };
+	return {
+		content,
+		imports: Object.fromEntries(
+			Object.entries(schemaSources).filter(([fileName]) =>
+				fileName.endsWith(".xml"),
+			),
+		),
+	};
 };
 
 export const orderXSchDefinitions = {
