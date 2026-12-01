@@ -8,12 +8,12 @@ This is a pnpm monorepo containing the node-zugferd library and related packages
 
 ```
 node-zugferd/
-├── packages/                 # Published npm packages (except `packages/utils`)
+├── packages/                 # Published npm packages
 │   ├── node-zugferd/         # Published `node-zugferd` library
 │   ├── core/                 # `@node-zugferd/core`
 │   ├── parser/               # `@node-zugferd/parser` (XML and PDF parse plugin)
 │   ├── data-types/           # `@node-zugferd/data-types`
-│   ├── utils/                # `@node-zugferd/utils` — private, not published
+│   ├── utils/                # `@node-zugferd/utils`
 │   ├── cli/                  # `@node-zugferd/cli` (`node-zugferd` / `zugferd`)
 │   ├── profiles/             # Factur-X, ZUGFeRD, XRechnung, Order-X profiles
 │   ├── codelists/            # Code lists (`@node-zugferd/codelist-*`)
@@ -69,7 +69,7 @@ The main library lives in `packages/node-zugferd/`. This is what gets published 
 
 - `packages/parser/` — `@node-zugferd/parser`. Parse plugin. `src/index.ts` and `src/parse-from-schema.ts` are large; grep before reading.
 - `packages/data-types/` — `@node-zugferd/data-types`. Schema helpers used by profiles and codelists.
-- `packages/utils/` — `@node-zugferd/utils`. Private. `defineProfile` lives in `src/profile.ts`.
+- `packages/utils/` — `@node-zugferd/utils`. `defineProfile` lives in `src/profile.ts`.
 - `packages/cli/` — bins `node-zugferd` and `zugferd`. Commands: `init`, `parse`, `upgrade` (`src/commands/`).
 - `packages/profiles/<name>/` — one package per profile. Each `src/index.ts` calls `defineProfile`; `src/schema.ts` is the data schema. Profiles: `minimum`, `basic-wl`, `basic`, `en-16931`, `extended`, `xrechnung`, `order-x`, `order-x-basic`.
 - `packages/codelists/<name>/` — one package per code list. `src/index.ts` is generated. Edit `scripts/generators/codelist/` and run `pnpm gen`.
