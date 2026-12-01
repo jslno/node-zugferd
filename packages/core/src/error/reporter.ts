@@ -44,11 +44,11 @@ export const consoleReporter = (
 	return (error) => {
 		const msg = format(error);
 		if (error.cause === undefined) {
-			log("%s", msg);
+			log(msg);
 			return;
 		}
 
-		log("%s", msg, error.cause);
+		log(msg, error.cause);
 	};
 };
 
