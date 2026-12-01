@@ -4,10 +4,11 @@ import { join } from "node:path";
 import schemaSources from "virtual:node-zugferd/sch-schemas";
 import type { ZugferdContext } from "@node-zugferd/core";
 import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
-import { ZugferdError } from "@node-zugferd/core/error";
+import { BASE_ERROR_CODES, ZugferdError } from "@node-zugferd/core/error";
 import SaxonJS from "saxonjs-he";
 import { describe, expect, it, vi } from "vitest";
 import { sch } from ".";
+import { SCH_ERROR_CODES } from "./error-codes";
 
 const bundledSchemas = {
 	minimum: "FACTUR-X_MINIMUM.sef.json",
@@ -88,7 +89,11 @@ describe("sch", () => {
 
 		await expect(
 			validate(sch(), ctx, "minimum", invalidMinimumInvoice),
-		).rejects.toThrow(/BR-01/);
+		).rejects.toMatchObject({
+			name: "ZugferdError",
+			code: BASE_ERROR_CODES.VALIDATION_ERROR.code,
+			message: expect.stringContaining("BR-01"),
+		});
 	});
 
 	it("validates a schema loaded from the filesystem", async () => {
@@ -246,7 +251,11 @@ describe("sch", () => {
 
 		await expect(
 			validate(plugin, ctx, "minimum", validMinimumInvoice),
-		).rejects.toThrow(/is missing/);
+		).rejects.toMatchObject({
+			name: "ZugferdError",
+			code: SCH_ERROR_CODES.MISSING_SCH_RESOURCE.code,
+			message: expect.stringContaining("is missing"),
+		});
 	});
 
 	it("rejects unknown profiles", async () => {
@@ -254,7 +263,11 @@ describe("sch", () => {
 
 		await expect(
 			validate(sch(), ctx, "xrechnung", "<Invoice/>"),
-		).rejects.toThrow('No Schematron schema found for profile "xrechnung"');
+		).rejects.toMatchObject({
+			name: "ZugferdError",
+			code: SCH_ERROR_CODES.MISSING_SCH_SCHEMA.code,
+			message: 'No Schematron schema found for profile "xrechnung".',
+		});
 	});
 
 	it("validates built XML when autoRun is enabled and forwards the hook", async () => {

@@ -10,8 +10,13 @@ import type {
 	ZugferdPlugin,
 } from "@node-zugferd/core";
 import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
-import { ZugferdError } from "@node-zugferd/core/error";
+import {
+	BASE_ERROR_CODES,
+	isZugferdError,
+	ZugferdError,
+} from "@node-zugferd/core/error";
 import SaxonJS from "saxonjs-he";
+import { SCH_ERROR_CODES } from "./error-codes";
 import type { ResolvedSCHOptions, SCHOptions, SchemaMapEntry } from "./types";
 
 declare module "@node-zugferd/core" {
@@ -38,7 +43,7 @@ type LoadedSchema = {
 const getBundledSchema = (fileName: string): SchemaMapEntry => {
 	const content = schemaSources[fileName];
 	if (content === undefined) {
-		throw new ZugferdError(
+		throw new Error(
 			`The bundled Schematron schema "${fileName}" is missing from this build.`,
 		);
 	}
@@ -227,11 +232,9 @@ const createDocumentPool = async (schema: LoadedSchema) => {
 			schema.dir,
 		);
 		if (content === undefined) {
-			throw new ZugferdError(
-				`The Schematron resource "${resourceFileName(
-					reference,
-				)}" is missing. Add it to the schema "imports" map or place it in "dir".`,
-			);
+			throw SCH_ERROR_CODES.MISSING_SCH_RESOURCE({
+				data: { resource: resourceFileName(reference) },
+			});
 		}
 
 		const document = await SaxonJS.getResource({ text: content, type: "xml" });
@@ -312,21 +315,34 @@ const collectFindings = async (svrl: string): Promise<string[]> => {
 	});
 };
 
-const toZugferdError = (error: unknown): unknown => {
+const toZugferdError = (error: unknown): ZugferdError<any, any> => {
+	if (isZugferdError(error)) {
+		return error;
+	}
+
 	if (
 		error !== null &&
 		typeof error === "object" &&
 		"getMessage" in error &&
 		typeof error.getMessage === "function"
 	) {
-		return new ZugferdError(String(error.getMessage()), { cause: error });
+		return BASE_ERROR_CODES.VALIDATION_ERROR({
+			data: { message: String(error.getMessage()) },
+			cause: error,
+		});
 	}
 
 	if (error instanceof Error) {
-		return new ZugferdError(error.message, { cause: error });
+		return BASE_ERROR_CODES.VALIDATION_ERROR({
+			data: { message: error.message },
+			cause: error,
+		});
 	}
 
-	return error;
+	return BASE_ERROR_CODES.VALIDATION_ERROR({
+		data: { message: String(error) },
+		cause: error,
+	});
 };
 
 export const sch = <ZugferdOptions extends ZFOptions, Opts extends SCHOptions>(
@@ -350,12 +366,15 @@ export const sch = <ZugferdOptions extends ZFOptions, Opts extends SCHOptions>(
 	const validate = async (
 		profileId: string,
 		input: string | Uint8Array | ArrayBuffer,
-		_ctx: ZugferdContext,
+		ctx: ZugferdContext,
 	) => {
 		const schema = getSchema(profileId);
 		if (!schema) {
-			throw new ZugferdError(
-				`No Schematron schema found for profile "${profileId}". Please provide a custom schema file name in the plugin options.`,
+			throw ZugferdError.from(
+				ctx,
+				SCH_ERROR_CODES.MISSING_SCH_SCHEMA({
+					data: { profileId },
+				}),
 			);
 		}
 
@@ -383,14 +402,12 @@ export const sch = <ZugferdOptions extends ZFOptions, Opts extends SCHOptions>(
 					: String(result.principalResult ?? "");
 			const findings = await collectFindings(svrl);
 			if (findings.length > 0) {
-				throw new ZugferdError(findings.join("\n\n"));
+				throw BASE_ERROR_CODES.VALIDATION_ERROR({
+					data: { message: findings.join("\n\n") },
+				});
 			}
 		} catch (error) {
-			if (error instanceof ZugferdError) {
-				throw error;
-			}
-
-			throw toZugferdError(error);
+			throw ZugferdError.from(ctx, toZugferdError(error));
 		}
 	};
 
@@ -432,6 +449,7 @@ export const sch = <ZugferdOptions extends ZFOptions, Opts extends SCHOptions>(
 			};
 		},
 		options: opts,
+		$ERROR_CODES: SCH_ERROR_CODES,
 	} satisfies ZugferdPlugin;
 };
 

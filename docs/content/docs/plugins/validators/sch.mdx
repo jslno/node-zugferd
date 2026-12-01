@@ -4,7 +4,7 @@ title: Schematron
 description: Validate invoice XML against compiled Schematron rules.
 ---
 
-The Schematron plugin checks invoice XML against compiled [Schematron](https://schematron.com/) rules with SaxonJS HE. It runs in the current JavaScript process, with no Java runtime, and covers the business rules that an [XSD](/docs/plugins/validators/xsd) schema does not express. A valid document resolves with no value. An invalid document throws [`ZugferdError`](#findings).
+The Schematron plugin checks invoice XML against compiled [Schematron](https://schematron.com/) rules with SaxonJS HE. It runs in the current JavaScript process, with no Java runtime, and covers the business rules that an [XSD](/docs/plugins/validators/xsd) schema does not express. A valid document resolves with no value. An invalid document throws a coded [`ZugferdError`](/docs/reference/errors).
 
 The plugin takes compiled SEF stylesheets rather than raw Schematron source. Bundled rules are embedded as text, so they work in runtimes without a filesystem. Rules loaded from `path` need a filesystem.
 
@@ -75,7 +75,6 @@ export const invoicer = zugferd({
 
 ```ts title="validate.ts"
 import { readFile } from "node:fs/promises";
-import { ZugferdError } from "@node-zugferd/core/error";
 import { invoicer } from "./invoicer";
 
 try {
@@ -84,7 +83,7 @@ try {
     await readFile("factur-x.xml", "utf-8"),
   );
 } catch (error) {
-  if (error instanceof ZugferdError) {
+  if (invoicer.$ERROR_CODES.VALIDATION_ERROR.is(error)) {
     console.error(error.message);
   } else {
     throw error;
@@ -145,7 +144,7 @@ These profiles ship with rules:
 - [EN 16931](/docs/profiles/en-16931)
 - [Extended](/docs/profiles/extended)
 
-`validate` throws when the profile id has no schema entry. With `autoRun`, `create` skips a profile that has no schema instead of throwing. `parse` calls `validate` directly, so parsing a profile without a schema throws the same error while this plugin is registered with `autoRun` enabled.
+`validate` throws a coded error when the profile id has no schema entry. With `autoRun`, `create` skips a profile that has no schema instead of throwing. `parse` calls `validate` directly, so parsing a profile without a schema throws the same error while this plugin is registered with `autoRun` enabled.
 
 [XRechnung](/docs/profiles/xrechnung) and the [Order-X](/docs/profiles/order-x) profiles need a [`schemaMap`](#custom-schemas) entry.
 
@@ -185,7 +184,7 @@ sch({
 });
 ```
 
-`imports` supplies XML documents read by `document()` in the stylesheet. Keys can be the URI or the file name used in the stylesheet. If a referenced document is missing, validation throws `ZugferdError` before any rules run. Omit `imports` when the compiled stylesheet has no `document()` references.
+`imports` supplies XML documents read by `document()` in the stylesheet. Keys can be the URI or the file name used in the stylesheet. If a referenced document is missing, validation throws a coded error before any rules run. Omit `imports` when the compiled stylesheet has no `document()` references.
 
 ```ts title="invoicer.ts"
 import { sch } from "@node-zugferd/validator-sch";
@@ -248,9 +247,13 @@ export const invoicer = zugferd({
 });
 ```
 
-## Findings
+## Errors
 
-A rule violation throws `ZugferdError`. Failed assertions and successful reports from the SVRL output are combined into one error message, separated by blank lines. Each finding has the rule id when present, the message or diagnostic, and the XPath location:
+| Code | When it occurs | Details |
+| --- | --- | --- |
+| `VALIDATION_ERROR` | Schematron findings reject the invoice, or SaxonJS reports a validation failure. | Failed assertions and successful reports from the SVRL output are combined in `message`, separated by blank lines. Each finding has the rule id when present, the message or diagnostic, and the XPath location. |
+| `MISSING_SCH_SCHEMA` | `validate` is called for a profile id without a schema entry. | `message` identifies the profile; `fix` directs you to provide a custom schema. Add a [`schemaMap`](#custom-schemas) entry for that id. |
+| `MISSING_SCH_RESOURCE` | A stylesheet references an XML resource that is not available in `imports` or `dir`. | `data.resource` names the missing resource; `fix` explains how to add it. |
 
 ```
 Schematron assertion failed (BR-01): <message> at <location>
@@ -258,15 +261,7 @@ Schematron assertion failed (BR-01): <message> at <location>
 
 A successful report uses `Schematron report triggered`. When a rule provides no message, its diagnostic is used, then `no message provided`.
 
-A call to `validate` for a profile id with no schema throws `ZugferdError` with the message `No Schematron schema found for profile "<id>". Please provide a custom schema file name in the plugin options.` Add a [`schemaMap`](#custom-schemas) entry for that id.
-
-## Compared to XSD
-
-[XSD](/docs/plugins/validators/xsd) checks the document structure, element order, and data types. Schematron checks business rules across elements, such as whether amounts and dates agree. Both run in-process without Java and can be registered together on the same instance.
-
-## Compared to Mustang
-
-[Mustang](/docs/plugins/validators/mustang) starts a Java process and runs the Mustang CLI, so it is slower and needs a Java runtime. In return, it checks the XML schema, profile business rules, and PDF/A compliance. Schematron runs in JavaScript and only applies the rules in the stylesheet you provide; it does not check PDF/A.
+These codes are available on `invoicer.$ERROR_CODES`. See the [error reference](/docs/reference/errors) for coded error handling.
 
 ## Options
 
@@ -287,3 +282,11 @@ A call to `validate` for a profile id with no schema throws `ZugferdError` with 
 		},
 	}}
 />
+
+## Compared to XSD
+
+[XSD](/docs/plugins/validators/xsd) checks the document structure, element order, and data types. Schematron checks business rules across elements, such as whether amounts and dates agree. Both run in-process without Java and can be registered together on the same instance.
+
+## Compared to Mustang
+
+[Mustang](/docs/plugins/validators/mustang) starts a Java process and runs the Mustang CLI, so it is slower and needs a Java runtime. In return, it checks the XML schema, profile business rules, and PDF/A compliance. Schematron runs in JavaScript and only applies the rules in the stylesheet you provide; it does not check PDF/A.
