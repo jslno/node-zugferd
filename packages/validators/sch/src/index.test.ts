@@ -18,6 +18,12 @@ const bundledSchemas = {
 	extended: "FACTUR-X_EXTENDED.sef.json",
 } as const;
 
+const bundledResources = Object.fromEntries(
+	Object.entries(schemaSources).filter(([fileName]) =>
+		fileName.endsWith(".xml"),
+	),
+);
+
 const context = () => {
 	const afterXMLBuild = vi.fn();
 	return {
@@ -53,7 +59,6 @@ describe("sch", () => {
 					fileName.replace(".sef.json", "_codedb.xml"),
 				),
 				imports: expect.objectContaining({
-					[fileName]: expect.any(String),
 					[fileName.replace(".sef.json", "_codedb.xml")]:
 						expect.stringContaining("<codedb>"),
 				}),
@@ -180,7 +185,7 @@ describe("sch", () => {
 			schemaMap: {
 				minimum: {
 					content: schemaSources[bundledSchemas.minimum] ?? "",
-					imports: schemaSources,
+					imports: bundledResources,
 				},
 			},
 		});
@@ -190,11 +195,39 @@ describe("sch", () => {
 		).resolves.toBeUndefined();
 	});
 
+	it("adds supplied resources to the document pool without source references", async () => {
+		const { ctx } = context();
+		const transform = vi.spyOn(SaxonJS, "transform").mockResolvedValue({
+			principalResult:
+				'<svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl"/>',
+		} as never);
+		const plugin = sch({
+			schemaMap: {
+				custom: {
+					content: "{}",
+					imports: { "codes.xml": "<codes/>" },
+				},
+			},
+		});
+
+		try {
+			await expect(
+				validate(plugin, ctx, "custom", validMinimumInvoice),
+			).resolves.toBeUndefined();
+
+			expect(
+				transform.mock.calls[0]?.[0].documentPool?.["codes.xml"],
+			).toBeDefined();
+		} finally {
+			transform.mockRestore();
+		}
+	});
+
 	it("validates every schema in a profile schema list", async () => {
 		const { ctx } = context();
 		const schema = {
 			content: schemaSources[bundledSchemas.minimum] ?? "",
-			imports: schemaSources,
+			imports: bundledResources,
 		};
 		const transform = vi
 			.spyOn(SaxonJS, "transform")

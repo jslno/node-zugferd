@@ -50,7 +50,11 @@ const getBundledSchema = (fileName: string): SchemaMapEntry => {
 
 	return {
 		content,
-		imports: schemaSources,
+		imports: Object.fromEntries(
+			Object.entries(schemaSources).filter(([fileName]) =>
+				fileName.endsWith(".xml"),
+			),
+		),
 	};
 };
 
@@ -225,7 +229,12 @@ const createDocumentPool = async (schema: LoadedSchema) => {
 	const documentPool: Record<string, unknown> = {};
 	const baseUris = findBaseUris(stylesheetText);
 
-	for (const reference of findDocumentReferences(stylesheetText)) {
+	const references = new Set([
+		...findDocumentReferences(stylesheetText),
+		...Object.keys(schema.resources),
+	]);
+
+	for (const reference of references) {
 		const content = findResourceContent(
 			reference,
 			schema.resources,
