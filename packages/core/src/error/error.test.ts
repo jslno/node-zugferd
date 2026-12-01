@@ -14,7 +14,7 @@ describe("ZugferdError", () => {
 		});
 
 		expect(error).toBeInstanceOf(Error);
-		expect(error.name).toBe("TEST_E001");
+		expect(error.name).toBe("ZugferdError");
 		expect(error.code).toBe("TEST_E001");
 		expect(error.reason).toBe("Something failed");
 		expect(error.message).toBe("Something failed");
@@ -35,7 +35,7 @@ describe("ZugferdError", () => {
 
 		const json = error.toJSON();
 
-		expect(json.name).toBe("TEST_E002");
+		expect(json.name).toBe("ZugferdError");
 		expect(json.code).toBe("TEST_E002");
 		expect(json.reason).toBe("Failed");
 		expect(json.cause).toMatchObject({
