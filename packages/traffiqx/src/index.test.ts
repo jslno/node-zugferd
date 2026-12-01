@@ -1,10 +1,37 @@
+import type { ZugferdContext } from "@node-zugferd/core";
 import { describe, expect, it, vi } from "vitest";
+import { TRAFFIQX_ERROR_CODES } from "./error-codes";
 import { traffiqx } from "./index";
 
 const provider = {
 	providerId: "test-provider",
 	baseUrl: "https://example.test/tia/v1",
 	headers: { "x-provider": "test" },
+};
+
+const context = () =>
+	({
+		logger: { warn: vi.fn() },
+		options: {},
+	}) as unknown as ZugferdContext;
+
+type ErrorHandle = {
+	readonly code: string;
+	is(error: unknown): boolean;
+};
+
+const expectZugferdError = async (
+	promise: Promise<unknown>,
+	handle: ErrorHandle,
+	reason: string,
+) => {
+	const error = await promise.then(
+		() => undefined,
+		(rejection: unknown) => rejection,
+	);
+
+	expect(handle.is(error)).toBe(true);
+	expect(error).toMatchObject({ name: handle.code, reason });
 };
 
 const createActions = (options: Record<string, unknown> = {}) => {
@@ -14,7 +41,8 @@ const createActions = (options: Record<string, unknown> = {}) => {
 		...options,
 	} as never);
 	return {
-		actions: (plugin.actions as () => any)().traffiqx,
+		actions: (plugin.actions as (ctx: ZugferdContext) => any)(context())
+			.traffiqx,
 		fetch: options.$fetch as ReturnType<typeof vi.fn>,
 	};
 };
@@ -39,13 +67,15 @@ describe("traffiqx plugin", () => {
 		await expect(
 			actions.inbox.list({ traffiqxId: "client", accessToken: "token" }),
 		).rejects.toThrow("providerId");
-		await expect(
+		await expectZugferdError(
 			actions.inbox.list({
 				traffiqxId: "client",
 				providerId: "missing",
 				accessToken: "token",
 			}),
-		).rejects.toThrow("Unknown TRAFFIQX provider");
+			TRAFFIQX_ERROR_CODES.UNKNOWN_TRAFFIQX_PROVIDER,
+			'Unknown TRAFFIQX provider "missing"',
+		);
 	});
 
 	it("passes provider headers, filters, dates, and metadata to an inbox list request", async () => {
@@ -121,8 +151,10 @@ describe("traffiqx plugin", () => {
 
 	it("rejects requests without an access token", async () => {
 		const { actions } = createActions();
-		await expect(actions.outbox.list({ traffiqxId: "client" })).rejects.toThrow(
-			"accessToken is required",
+		await expectZugferdError(
+			actions.outbox.list({ traffiqxId: "client" }),
+			TRAFFIQX_ERROR_CODES.MISSING_TRAFFIQX_ACCESS_TOKEN,
+			"Missing TRAFFIQX access token",
 		);
 	});
 
