@@ -10,6 +10,12 @@ type GuardOf<Catalog> = Catalog extends {
 type CatalogKeys<Catalog> =
 	Catalog extends Record<infer Key, unknown> ? Extract<Key, string> : never;
 
+type CatalogHandles<Catalog> = {
+	[Key in CatalogKeys<Catalog>]: Catalog extends Record<Key, infer Handle>
+		? Handle
+		: never;
+};
+
 type MergeCatalogTypes<
 	Catalogs extends readonly AnyErrorCatalog[],
 	Acc = {},
@@ -21,7 +27,10 @@ type MergeCatalogTypes<
 			Rest,
 			Omit<Acc, CatalogKeys<Catalog> | "is"> & Omit<Catalog, "is">
 		>
-	: Acc;
+	: number extends Catalogs["length"]
+		? Omit<Acc, CatalogKeys<Catalogs[number]> | "is"> &
+				CatalogHandles<Catalogs[number]>
+		: Acc;
 
 export type MergedErrorCatalogs<Catalogs extends readonly AnyErrorCatalog[]> =
 	MergeCatalogTypes<Catalogs> & {

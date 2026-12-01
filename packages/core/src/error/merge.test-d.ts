@@ -29,6 +29,29 @@ test("mergeErrorCodes merges catalog types", () => {
 	>();
 });
 
+test("mergeErrorCodes preserves catalog types for arrays and array spreads", () => {
+	const core = defineErrorCodes({
+		CORE_E001: { reason: "core" },
+	});
+	const parser = defineErrorCodes({
+		PARSE_E001: { reason: "parse" },
+	});
+	const catalogs = [parser];
+
+	const arrayErrors = mergeErrorCodes(...catalogs);
+	const spreadErrors = mergeErrorCodes(core, ...catalogs);
+
+	expectTypeOf(arrayErrors.PARSE_E001()).toEqualTypeOf<
+		ZugferdError<"PARSE_E001", undefined>
+	>();
+	expectTypeOf(spreadErrors.CORE_E001()).toEqualTypeOf<
+		ZugferdError<"CORE_E001", undefined>
+	>();
+	expectTypeOf(spreadErrors.PARSE_E001()).toEqualTypeOf<
+		ZugferdError<"PARSE_E001", undefined>
+	>();
+});
+
 test("mergeErrorCodes is() narrows merged codes", () => {
 	const core = defineErrorCodes({
 		CORE_E001: { reason: "core" },
