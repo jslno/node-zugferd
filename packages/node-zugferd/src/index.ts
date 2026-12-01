@@ -7,6 +7,11 @@ import type {
 	ZugferdPluginRegistry,
 	ZugferdProfile,
 } from "@node-zugferd/core";
+import type {
+	AnyErrorCatalog,
+	MergedErrorCatalogs,
+} from "@node-zugferd/core/error";
+import { BASE_ERROR_CODES, mergeErrorCodes } from "@node-zugferd/core/error";
 import { createContext } from "./context";
 import type {
 	CreatePlugin,
@@ -134,14 +139,77 @@ type ExtractPluginField<T, Field extends string> =
 				: {}
 			: {};
 
+type DefaultErrorCodes = readonly [typeof BASE_ERROR_CODES];
+type ErrorCatalogTuple = readonly AnyErrorCatalog[];
+
+type PluginErrorCatalogsFromPlugins<Plugins extends readonly unknown[]> = {
+	[I in keyof Plugins]: Plugins[I] extends { $ERROR_CODES: infer Codes }
+		? Codes extends AnyErrorCatalog
+			? Codes
+			: never
+		: never;
+};
+
+type PluginErrorCatalogs<Opts extends ZugferdOptions> =
+	Opts["plugins"] extends readonly unknown[]
+		? PluginErrorCatalogsFromPlugins<Opts["plugins"]>
+		: [];
+
+type NonNever<T> = [T] extends [never] ? never : T;
+
+type MergeErrorCatalogTuple<
+	T extends readonly unknown[],
+	Acc extends ErrorCatalogTuple = DefaultErrorCodes,
+> = T extends readonly []
+	? Acc
+	: T extends readonly [infer Head, ...infer Rest]
+		? MergeErrorCatalogTuple<
+				Rest,
+				[NonNever<Head>] extends [never]
+					? Acc
+					: Head extends AnyErrorCatalog
+						? readonly [...Acc, Head]
+						: Acc
+			>
+		: T extends readonly (infer Element)[]
+			? [Element] extends [never]
+				? Acc
+				: MergeErrorCatalogTuple<readonly [Element], Acc>
+			: Acc;
+
+type InferErrorCodes<Opts extends ZugferdOptions> =
+	MergeErrorCatalogTuple<PluginErrorCatalogs<Opts>> extends readonly [
+		infer First extends AnyErrorCatalog,
+		...infer Rest extends readonly AnyErrorCatalog[],
+	]
+		? MergedErrorCatalogs<readonly [First, ...Rest]>
+		: typeof BASE_ERROR_CODES;
+
 export type Zugferd<Opts extends ZugferdOptions> = InferPluginActions<Opts> & {
 	$context: ZugferdContext<Opts>;
+	$ERROR_CODES: InferErrorCodes<Opts>;
 };
 
 export type ZugferdWithInfer<Opts extends ZugferdOptions> = Zugferd<Opts> & {
 	$Infer: Prettify<
 		UnionToIntersection<ExtractPluginField<InferPlugins<Opts>, "$Infer">>
 	>;
+};
+
+const getErrorCodes = <Opts extends ZugferdOptions>(
+	options: Opts,
+): InferErrorCodes<Opts> => {
+	const catalogs = (options.plugins ?? [])
+		.map((plugin) => plugin.$ERROR_CODES)
+		.filter(
+			(catalog): catalog is AnyErrorCatalog =>
+				!!catalog && typeof catalog === "object",
+		);
+
+	return mergeErrorCodes(
+		BASE_ERROR_CODES,
+		...catalogs,
+	) as unknown as InferErrorCodes<Opts>;
 };
 
 export const zugferd = <
@@ -154,6 +222,7 @@ export const zugferd = <
 	const result = {
 		...getActions(ctx),
 		$context: ctx,
+		$ERROR_CODES: getErrorCodes(options),
 	} satisfies Zugferd<Opts>;
 
 	return result as ZugferdWithInfer<Opts>;

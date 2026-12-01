@@ -19,6 +19,7 @@ import {
 	text,
 	vstack,
 } from "@node-zugferd/pdf-template";
+import { DEFAULT_TEMPLATE_ERROR_CODES } from "./error-codes";
 import { createT } from "./i18n";
 import * as defaultTranslations from "./i18n/translations";
 import type {
@@ -100,8 +101,14 @@ export const defaultTemplate = <
 				(font) => pdf.embedFont(font),
 			);
 			if (!isSupportedProfile(ctx.profile.id)) {
-				throw new ZugferdError(
-					`Unsupported profile "${ctx.profile.id}". Supported profiles are: ${supportedProfiles.join(", ")}`,
+				throw ZugferdError.from(
+					ctx.context,
+					DEFAULT_TEMPLATE_ERROR_CODES.UNSUPPORTED_PROFILE({
+						data: {
+							id: ctx.profile.id,
+							supportedProfiles,
+						},
+					}),
 				);
 			}
 
@@ -111,8 +118,14 @@ export const defaultTemplate = <
 			};
 			const locale = (props.locale ?? cfg.defaultLocale) as InferLocale<T>;
 			if (!translations[locale]) {
-				throw new ZugferdError(
-					`Unsupported locale "${String(locale)}". Supported locales are: ${Object.keys(translations).join(", ")}`,
+				throw ZugferdError.from(
+					ctx.context,
+					DEFAULT_TEMPLATE_ERROR_CODES.UNSUPPORTED_LOCALE({
+						data: {
+							locale: String(locale),
+							supportedLocales: Object.keys(translations),
+						},
+					}),
 				);
 			}
 			const t = createT({ locale, translations });
@@ -679,4 +692,5 @@ export const defaultTemplate = <
 	});
 };
 
+export * from "./error-codes";
 export type { Translations } from "./i18n";

@@ -1,0 +1,36 @@
+import { describe, expect, it, vi } from "vitest";
+import { ZugferdError } from "./error";
+import { reportZugferdError } from "./reporter";
+
+describe("reportZugferdError", () => {
+	it("continues after a synchronous reporter failure", () => {
+		const error = new ZugferdError({
+			code: "TEST_E001",
+			reason: "Reported",
+		});
+		const throwingReporter = vi.fn(() => {
+			throw new Error("Reporter failed");
+		});
+		const laterReporter = vi.fn();
+
+		expect(() =>
+			reportZugferdError(error, [throwingReporter, laterReporter]),
+		).not.toThrow();
+		expect(throwingReporter).toHaveBeenCalledWith(error);
+		expect(laterReporter).toHaveBeenCalledWith(error);
+	});
+
+	it("contains asynchronous reporter failures", async () => {
+		const error = new ZugferdError({
+			code: "TEST_E002",
+			reason: "Reported",
+		});
+		const rejectedReporter = vi.fn(async () => {
+			throw new Error("Reporter failed");
+		});
+
+		expect(() => reportZugferdError(error, [rejectedReporter])).not.toThrow();
+		await Promise.resolve();
+		expect(rejectedReporter).toHaveBeenCalledWith(error);
+	});
+});

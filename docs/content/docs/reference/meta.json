@@ -3,6 +3,7 @@
   "pages": [
     "cli",
     "options",
+    "errors",
     "contributing",
     "[Braces][API Reference](/api-reference)"
   ]

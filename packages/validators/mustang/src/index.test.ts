@@ -5,9 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ZugferdContext } from "@node-zugferd/core";
 import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
-import { ZugferdError } from "@node-zugferd/core/error";
+import { BASE_ERROR_CODES } from "@node-zugferd/core/error";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mustang } from ".";
+import { MUSTANG_ERROR_CODES } from "./error-codes";
 
 const spawnMock = vi.hoisted(() => vi.fn());
 const platformMock = vi.hoisted(() => vi.fn(() => "linux"));
@@ -77,6 +78,29 @@ const context = () => {
 			},
 		} as unknown as ZugferdContext,
 	};
+};
+
+type ErrorHandle = {
+	readonly code: string;
+	is(error: unknown): boolean;
+};
+
+const expectZugferdError = async (
+	promise: Promise<unknown>,
+	handle: ErrorHandle,
+	reason: string,
+) => {
+	const error = await promise.then(
+		() => undefined,
+		(rejection: unknown) => rejection,
+	);
+
+	expect(handle.is(error)).toBe(true);
+	expect(error).toMatchObject({
+		name: "ZugferdError",
+		code: handle.code,
+		reason,
+	});
 };
 
 const fakeJava = (stdout: string, stderr = "") => {
@@ -285,14 +309,12 @@ describe("mustang", () => {
 		);
 		const { ctx, warnings } = context();
 
-		await expect(
+		await expectZugferdError(
 			mustang({ tempDir: directory })
 				.actions(ctx)
 				.mustang.validate("extended", "<invoice/>"),
-		).rejects.toThrow(
-			new ZugferdError(
-				"Seller name is missing\n\nInvoice number is missing\n\nSchema lookup failed",
-			),
+			BASE_ERROR_CODES.VALIDATION_ERROR,
+			"Seller name is missing\n\nInvoice number is missing\n\nSchema lookup failed",
 		);
 		expect(warnings).toEqual([
 			"VAT rate looks unusual\n\nDue date is far away",
@@ -311,14 +333,16 @@ describe("mustang", () => {
 		);
 		const { ctx } = context();
 
-		await expect(
+		await expectZugferdError(
 			mustang({ tempDir: directory })
 				.actions(ctx)
 				.mustang.validate(
 					"xrechnung",
 					Uint8Array.from([0x25, 0x50, 0x44, 0x46]),
 				),
-		).rejects.toThrow(new ZugferdError("Not PDF/A-3"));
+			BASE_ERROR_CODES.VALIDATION_ERROR,
+			"Not PDF/A-3",
+		);
 	});
 
 	it("uses stdout when it contains the validation report and stderr otherwise", async () => {
@@ -330,16 +354,20 @@ describe("mustang", () => {
 			report({ status: "invalid", messages: "<error>From stdout</error>" }),
 			report({ status: "invalid", messages: "<error>From stderr</error>" }),
 		);
-		await expect(validate("minimum", "<invoice/>")).rejects.toThrow(
-			new ZugferdError("From stdout"),
+		await expectZugferdError(
+			validate("minimum", "<invoice/>"),
+			BASE_ERROR_CODES.VALIDATION_ERROR,
+			"From stdout",
 		);
 
 		fakeJava(
 			"Picked up JAVA_TOOL_OPTIONS",
 			report({ status: "invalid", messages: "<error>From stderr</error>" }),
 		);
-		await expect(validate("minimum", "<invoice/>")).rejects.toThrow(
-			new ZugferdError("From stderr"),
+		await expectZugferdError(
+			validate("minimum", "<invoice/>"),
+			BASE_ERROR_CODES.VALIDATION_ERROR,
+			"From stderr",
 		);
 	});
 
@@ -347,12 +375,12 @@ describe("mustang", () => {
 		fakeJava("<nope/>");
 		const { ctx } = context();
 
-		await expect(
+		await expectZugferdError(
 			mustang({ tempDir: directory })
 				.actions(ctx)
 				.mustang.validate("minimum", "<invoice/>"),
-		).rejects.toThrow(
-			new ZugferdError("Failed to parse Mustang validation output."),
+			MUSTANG_ERROR_CODES.FAILED_PARSING_MUSTANG_OUTPUT,
+			"Failed to parse Mustang validation output.",
 		);
 	});
 
@@ -360,11 +388,13 @@ describe("mustang", () => {
 		fakeJava(report({ status: "invalid" }));
 		const { ctx } = context();
 
-		await expect(
+		await expectZugferdError(
 			mustang({ tempDir: directory })
 				.actions(ctx)
 				.mustang.validate("order-x", "<invoice/>"),
-		).rejects.toThrow(new ZugferdError("Validation failed"));
+			BASE_ERROR_CODES.VALIDATION_ERROR,
+			"Validation failed",
+		);
 	});
 
 	it("validates built XML when autoRun is enabled and leaves it to the caller otherwise", async () => {
@@ -377,13 +407,17 @@ describe("mustang", () => {
 		const failing = context();
 		const failingHooks = mustang({ tempDir: directory }).init(failing.ctx)
 			?.options.hooks;
-		await expect(
-			failingHooks?.afterXMLBuild?.({
-				profile: { id: "basic-wl" },
-				xml: "<invoice/>",
-				context: failing.ctx,
-			} as never),
-		).rejects.toThrow(new ZugferdError("Broken invoice"));
+		await expectZugferdError(
+			Promise.resolve(
+				failingHooks?.afterXMLBuild?.({
+					profile: { id: "basic-wl" },
+					xml: "<invoice/>",
+					context: failing.ctx,
+				} as never),
+			),
+			BASE_ERROR_CODES.VALIDATION_ERROR,
+			"Broken invoice",
+		);
 		expect(failing.afterXMLBuild).not.toHaveBeenCalled();
 
 		fakeJava(report({ status: "valid" }));

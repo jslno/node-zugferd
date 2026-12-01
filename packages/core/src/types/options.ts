@@ -1,3 +1,4 @@
+import type { ConsoleReporterOptions, ZugferdErrorReporter } from "../error";
 import type { Logger } from "../utils";
 import type { ZugferdContext } from "./context";
 import type { ZugferdPlugin } from "./plugin";
@@ -11,6 +12,19 @@ export interface ZugferdOptions<
 	plugins?: ZugferdPlugin[] | undefined;
 	prettyPrint?: boolean | undefined;
 	logger?: Logger | undefined;
+	diagnostics?:
+		| {
+				reporters?: ZugferdErrorReporter[] | undefined;
+				defaultReporter?:
+					| ({
+							/**
+							 * @default true
+							 */
+							enabled?: boolean | undefined;
+					  } & Partial<ConsoleReporterOptions>)
+					| undefined;
+		  }
+		| undefined;
 	hooks?: {
 		afterXMLBuild?:
 			| ((ctx: {

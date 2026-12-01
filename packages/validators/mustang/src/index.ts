@@ -9,8 +9,9 @@ import type {
 	ZugferdPlugin,
 } from "@node-zugferd/core";
 import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
-import { ZugferdError } from "@node-zugferd/core/error";
+import { BASE_ERROR_CODES, ZugferdError } from "@node-zugferd/core/error";
 import { convert } from "xmlbuilder2";
+import { MUSTANG_ERROR_CODES } from "./error-codes";
 import { __dirname } from "./isomorph";
 import { setup } from "./setup";
 import type { MustangOptions } from "./types";
@@ -146,6 +147,7 @@ export const mustang = <ZugferdOptions extends ZFOptions>(
 			};
 		},
 		options: opts,
+		$ERROR_CODES: MUSTANG_ERROR_CODES,
 	} satisfies ZugferdPlugin;
 };
 mustang.setup = setup;
@@ -198,7 +200,10 @@ function parseValidatorResult(
 	)?.validation;
 
 	if (!out) {
-		throw new ZugferdError("Failed to parse Mustang validation output.");
+		throw ZugferdError.from(
+			ctx,
+			MUSTANG_ERROR_CODES.FAILED_PARSING_MUSTANG_OUTPUT(),
+		);
 	}
 
 	const messages: string[] = [];
@@ -241,7 +246,14 @@ function parseValidatorResult(
 
 	if (messages.length === 0 && out.summary["@status"] !== "invalid") return;
 
-	throw new ZugferdError(messages.join("\n\n") || "Validation failed");
+	throw ZugferdError.from(
+		ctx,
+		BASE_ERROR_CODES.VALIDATION_ERROR({
+			data: {
+				message: messages.join("\n\n") || "Validation failed",
+			},
+		}),
+	);
 }
 
 function run(cmd: [string, ...string[]], opts?: { cwd?: string }) {

@@ -9,8 +9,9 @@ import type {
 	ZugferdPlugin,
 } from "@node-zugferd/core";
 import { NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
-import { ZugferdError } from "@node-zugferd/core/error";
+import { BASE_ERROR_CODES, ZugferdError } from "@node-zugferd/core/error";
 import { XsdValidator } from "@zugferd/xsd-validator";
+import { XSD_ERROR_CODES } from "./error-codes";
 import type { ResolvedXSDOptions, SchemaMapEntry, XSDOptions } from "./types";
 
 declare module "@node-zugferd/core" {
@@ -27,7 +28,7 @@ declare module "@node-zugferd/core" {
 const getBundledSchema = (fileName: string): SchemaMapEntry => {
 	const content = schemaSources[fileName];
 	if (content === undefined) {
-		throw new ZugferdError(
+		throw new Error(
 			`The bundled XSD schema "${fileName}" is missing from this build.`,
 		);
 	}
@@ -94,7 +95,7 @@ export const xsd = <ZugferdOptions extends ZFOptions, Opts extends XSDOptions>(
 								imports[key] ?? imports[key.split("/").pop() ?? key];
 
 							if (imported === undefined) {
-								throw new ZugferdError(
+								throw new Error(
 									`XSD import "${filename}" is not present in the schema "imports" map. Add its contents to the schema entry.`,
 								);
 							}
@@ -120,8 +121,13 @@ export const xsd = <ZugferdOptions extends ZFOptions, Opts extends XSDOptions>(
 	) => {
 		const schema = getSchema(profileId);
 		if (!schema) {
-			throw new ZugferdError(
-				`No XSD schema found for profile "${profileId}". Please provide a custom schema file name in the plugin options.`,
+			throw ZugferdError.from(
+				ctx,
+				XSD_ERROR_CODES.MISSING_XSD_SCHEMA({
+					data: {
+						profileId,
+					},
+				}),
 			);
 		}
 
@@ -134,7 +140,14 @@ export const xsd = <ZugferdOptions extends ZFOptions, Opts extends XSDOptions>(
 			);
 		} catch (err) {
 			if (err instanceof Error) {
-				throw new ZugferdError(err.message);
+				throw ZugferdError.from(
+					ctx,
+					BASE_ERROR_CODES.VALIDATION_ERROR({
+						data: {
+							message: err.message,
+						},
+					}),
+				);
 			}
 
 			throw err;
@@ -179,6 +192,7 @@ export const xsd = <ZugferdOptions extends ZFOptions, Opts extends XSDOptions>(
 			};
 		},
 		options: opts,
+		$ERROR_CODES: XSD_ERROR_CODES,
 	} satisfies ZugferdPlugin;
 };
 
