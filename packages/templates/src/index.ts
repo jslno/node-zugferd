@@ -144,4 +144,5 @@ export const templates = <
 	} satisfies ZugferdPlugin;
 };
 
+export type { StandardSchemaV1 } from "@node-zugferd/core";
 export type * from "./types";
