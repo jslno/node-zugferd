@@ -128,7 +128,7 @@ Text and identifier values keep XML entities as they appear in the file. `&amp;`
 
 ## Validation
 
-When the [XSD](/docs/plugins/validators/xsd) or [Mustang](/docs/plugins/validators/mustang) plugin is registered on the same instance, the parser validates the XML before it maps fields. XSD runs first, then Mustang. A validation error stops parsing. Set `autoRun: false` on a validator to keep it available for manual checks without running it on every `parse` call.
+When the [XSD](/docs/plugins/validators/xsd), [Schematron](/docs/plugins/validators/sch), or [Mustang](/docs/plugins/validators/mustang) plugin is registered on the same instance, the parser validates the XML before it maps fields. Validators run in this order: XSD, Schematron, Mustang. A validation error stops parsing. Set `autoRun: false` on a validator to keep it available for manual checks without running it on every `parse` call.
 
 ```ts title="invoicer.ts"
 import { zugferd } from "node-zugferd";

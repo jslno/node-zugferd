@@ -59,6 +59,7 @@
 		"scripts/generators/**/*.xml",
 		"scripts/generators/**/UNCL.*A",
 		"**/worker-configuration.d.ts",
+		"packages/validators/**/schemas/**",
 		"*.config.js",
 		"*.config.ts",
 		"*.json",

@@ -10,6 +10,12 @@ type PluginInput = {
 	$Infer?: ZugferdPlugin | ((...args: any) => ZugferdPlugin) | undefined;
 } & ImportPackageConfig;
 
+const isModuleNotFoundError = (error: unknown): boolean =>
+	typeof error === "object" &&
+	error !== null &&
+	"code" in error &&
+	error.code === "ERR_MODULE_NOT_FOUND";
+
 type InferPlugin<K extends PluginInput, T extends ZugferdPlugin> = K extends {
 	optional: true;
 }
@@ -53,7 +59,12 @@ export const getInvoicerInstance = async <
 			(cfg.plugins ?? []).map((input) =>
 				importPlugin(input.id, { optional: input.optional }).then(
 					({ data: plugin, error }) => {
-						if (error) throw error;
+						if (error) {
+							if (input.optional && isModuleNotFoundError(error)) {
+								return undefined;
+							}
+							throw error;
+						}
 						return typeof plugin === "function"
 							? (plugin as any)(
 									...(Array.isArray(input.arguments)
@@ -66,10 +77,14 @@ export const getInvoicerInstance = async <
 			),
 		),
 	]);
+	const loadedPlugins = plugins.filter(
+		(plugin): plugin is Exclude<typeof plugin, undefined> =>
+			plugin !== undefined,
+	);
 
 	return zugferd({
 		profiles,
-		plugins: plugins as Cfg["plugins"] extends PluginInput[]
+		plugins: loadedPlugins as Cfg["plugins"] extends PluginInput[]
 			? InferPlugins<Cfg["plugins"]>
 			: [],
 	});

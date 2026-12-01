@@ -94,6 +94,7 @@
       "!e2e/test-utils",
       "!**/.wrangler",
       "!**/dist",
+      "!**/*.sef.json",
       "!**/coverage",
       "!**/build",
       "!**/.next",

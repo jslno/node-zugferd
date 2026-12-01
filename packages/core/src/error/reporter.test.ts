@@ -1,8 +1,37 @@
 import { describe, expect, it, vi } from "vitest";
 import { ZugferdError } from "./error";
-import { reportZugferdError } from "./reporter";
+import { consoleReporter, reportZugferdError } from "./reporter";
 
 describe("reportZugferdError", () => {
+	it("passes the formatted error as the logger message", async () => {
+		const error = new ZugferdError({
+			code: "TEST_E001",
+			reason: "Reported",
+			fix: "Try again",
+		});
+		const logger = vi.fn();
+
+		await consoleReporter({ logger })(error);
+
+		expect(logger).toHaveBeenCalledWith(
+			"[TEST_E001] Reported\n└ fix: Try again",
+		);
+	});
+
+	it("passes the cause separately to the logger", async () => {
+		const cause = new Error("Underlying failure");
+		const error = new ZugferdError({
+			code: "TEST_E002",
+			reason: "Reported",
+			cause,
+		});
+		const logger = vi.fn();
+
+		await consoleReporter({ logger })(error);
+
+		expect(logger).toHaveBeenCalledWith("[TEST_E002] Reported", cause);
+	});
+
 	it("continues after a synchronous reporter failure", () => {
 		const error = new ZugferdError({
 			code: "TEST_E001",

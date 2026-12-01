@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { defineConfig } from "tsdown";
-import { schemaSourcesPlugin } from "../../../scripts/validators/schema-sources.ts";
+import { schemaSourcesPlugin } from "../../../scripts/validators/schema-sources";
 
 export default defineConfig({
 	dts: {

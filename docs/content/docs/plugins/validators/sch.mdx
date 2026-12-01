@@ -1,0 +1,305 @@
+---
+icon: ListChecks
+title: Schematron
+description: Validate invoice XML against compiled Schematron rules.
+---
+
+The Schematron plugin checks invoice XML against compiled [Schematron](https://schematron.com/) rules with SaxonJS HE. It runs in the current JavaScript process, with no Java runtime, and covers the business rules that an [XSD](/docs/plugins/validators/xsd) schema does not express. A valid document resolves with no value. An invalid document throws a coded [`ZugferdError`](/docs/reference/errors).
+
+The plugin takes compiled SEF stylesheets rather than raw Schematron source. Bundled rules are embedded as text, so they work in runtimes without a filesystem. Rules loaded from `path` need a filesystem.
+
+## Installation
+
+<Steps>
+	<Step>
+		### Install the plugin
+
+		```package-install
+		@node-zugferd/validator-sch@beta
+		```
+
+	</Step>
+	<Step>
+		### Add the plugin to your instance
+
+		Register the plugin in your zugferd instance. The package includes rules for the Factur-X profiles.
+
+		```ts title="invoicer.ts"
+		import { zugferd } from "node-zugferd";
+		import { en16931 } from "@node-zugferd/en-16931";
+		import { sch } from "@node-zugferd/validator-sch"; // [!code highlight]
+
+		export const invoicer = zugferd({
+		  profiles: [en16931],
+		  plugins: [
+		    sch(), // [!code highlight]
+		  ],
+		  // ...
+		});
+		```
+
+	</Step>
+</Steps>
+
+## Automatic validation
+
+`autoRun` defaults to `true`. `create` validates the XML it just built, and `parse` validates incoming XML before mapping fields. A Schematron failure rejects either call. An `afterXMLBuild` hook on your `zugferd()` options still runs after the `create` check; a `beforeParse` hook runs after the parser's automatic validators.
+
+```ts title="invoice.ts"
+import { invoicer } from "./invoicer";
+import { data } from "./data";
+
+await invoicer.create("en-16931", data);
+```
+
+Set `autoRun: false` to skip automatic validation on both `create` and `parse` and keep `invoicer.sch.validate` for manual calls.
+
+```ts title="invoicer.ts"
+import { zugferd } from "node-zugferd";
+import { en16931 } from "@node-zugferd/en-16931";
+import { sch } from "@node-zugferd/validator-sch";
+
+export const invoicer = zugferd({
+  profiles: [en16931],
+  plugins: [
+    sch({
+      autoRun: false,
+    }),
+  ],
+});
+```
+
+## Manual validation
+
+`invoicer.sch.validate` takes a profile id and the invoice XML as a string, `Uint8Array`, or `ArrayBuffer`. The id may also be an object with an `id` field. Pass XML from disk, the string returned by `toXML()`, or UTF-8 bytes. With the default `autoRun`, `create` and `parse` already call this for XML they handle; use a manual call for documents you process yourself.
+
+```ts title="validate.ts"
+import { readFile } from "node:fs/promises";
+import { invoicer } from "./invoicer";
+
+try {
+  await invoicer.sch.validate(
+    "en-16931",
+    await readFile("factur-x.xml", "utf-8"),
+  );
+} catch (error) {
+  if (invoicer.$ERROR_CODES.VALIDATION_ERROR.is(error)) {
+    console.error(error.message);
+  } else {
+    throw error;
+  }
+}
+```
+
+A valid document resolves with no value. The plugin reads XML only; a PDF attachment has to be extracted before it can be validated.
+
+## Validating parsed invoices
+
+With the default `autoRun: true`, `parse` validates the supplied or embedded XML before mapping fields. No extra `sch.validate` call is needed.
+
+```ts title="parse.ts"
+import { readFile } from "node:fs/promises";
+import { invoicer } from "./invoicer";
+
+const invoice = await invoicer.parse(
+  await readFile("factur-x.xml", "utf-8"),
+);
+```
+
+If you need to control when the check runs, disable `autoRun` and call `validate` yourself. The parser then leaves Schematron out of `parse`.
+
+```ts title="invoicer.ts"
+import { zugferd } from "node-zugferd";
+import { en16931 } from "@node-zugferd/en-16931";
+import { sch } from "@node-zugferd/validator-sch";
+
+export const invoicer = zugferd({
+  profiles: [en16931],
+  plugins: [
+    sch({
+      autoRun: false,
+    }),
+  ],
+});
+```
+
+```ts title="parse.ts"
+import { readFile } from "node:fs/promises";
+import { invoicer } from "./invoicer";
+
+const xml = await readFile("factur-x.xml", "utf-8");
+await invoicer.sch.validate("en-16931", xml);
+const invoice = await invoicer.parse(xml);
+```
+
+For a PDF, `parse` extracts `factur-x.xml` and validates it automatically. Use [Mustang](/docs/plugins/validators/mustang) as well if you need PDF/A checks; it also runs from `parse` when registered with `autoRun` enabled.
+
+## Supported profiles
+
+These profiles ship with rules:
+
+- [Minimum](/docs/profiles/minimum)
+- [Basic WL](/docs/profiles/basic-wl)
+- [Basic](/docs/profiles/basic)
+- [EN 16931](/docs/profiles/en-16931)
+- [Extended](/docs/profiles/extended)
+
+`validate` throws a coded error when the profile id has no schema entry. With `autoRun`, `create` skips a profile that has no schema instead of throwing. `parse` calls `validate` directly, so parsing a profile without a schema throws the same error while this plugin is registered with `autoRun` enabled.
+
+[XRechnung](/docs/profiles/xrechnung) and the [Order-X](/docs/profiles/order-x) profiles need a [`schemaMap`](#custom-schemas) entry.
+
+## Custom schemas
+
+`schemaMap` is keyed by profile id and merged over the bundled Factur-X rules. An entry replaces the bundled rules for that id; you can also add a new id.
+
+The plugin executes compiled SEF JSON stylesheets with SaxonJS HE. Preprocess your Schematron source into an XSLT, then compile that XSLT to SEF JSON:
+
+{/* cspell:ignore nogo */}
+
+```package-install title="Terminal"
+npx xslt3-he -xsl:schematron-compiled.xslt -export:rules.sef.json -nogo
+```
+
+Do not edit the generated SEF by hand. SaxonJS verifies its checksum and rejects a modified file.
+
+An entry uses one of two forms:
+
+- `content` with optional `imports` keeps the stylesheet in memory. Use this with a bundler or in runtimes without a filesystem.
+- `path` with optional `dir` reads the stylesheet from disk at validation time. `dir` is the folder used to resolve XML resources referenced by the stylesheet, and defaults to the directory of `path`.
+
+A profile can map to one schema entry or an array of entries. When an array is provided, schemas are validated in order. Validation stops and fails if a schema reports findings; it succeeds only when all schemas pass.
+
+```ts title="invoicer.ts"
+sch({
+  schemaMap: {
+    "en-16931": [
+      { path: "./schemas/en-16931.sef.json" },
+      { path: "./schemas/local-rules.sef.json" },
+    ],
+  },
+});
+```
+
+```ts title="invoicer.ts"
+import compiledRules from "./schemas/rules.sef.json?raw";
+import codeList from "./schemas/codedb.xml?raw";
+import { sch } from "@node-zugferd/validator-sch";
+
+sch({
+  schemaMap: {
+    "en-16931": {
+      content: compiledRules,
+      imports: {
+        "codedb.xml": codeList,
+      },
+    },
+  },
+});
+```
+
+`imports` supplies XML documents read by `document()` in the stylesheet. Keys can be the URI or the file name used in the stylesheet. If a referenced document is missing, validation throws a coded error before any rules run. Omit `imports` when the compiled stylesheet has no `document()` references.
+
+```ts title="invoicer.ts"
+import { sch } from "@node-zugferd/validator-sch";
+
+sch({
+  schemaMap: {
+    "en-16931": {
+      path: "./schemas/rules.sef.json",
+      dir: "./schemas",
+    },
+  },
+});
+```
+
+The XRechnung and Order-X definitions below already use `content` and `imports`.
+
+### XRechnung (KoSIT)
+
+```package-install
+@node-zugferd/kosit-schematron-definition@beta
+```
+
+```ts title="invoicer.ts"
+import { zugferd } from "node-zugferd";
+import { sch } from "@node-zugferd/validator-sch";
+import { xrechnung } from "@node-zugferd/xrechnung";
+import { kositSchDefinitions } from "@node-zugferd/kosit-schematron-definition";
+
+export const invoicer = zugferd({
+  profiles: [xrechnung],
+  plugins: [
+    sch({
+      schemaMap: kositSchDefinitions,
+    }),
+  ],
+});
+```
+
+### Order-X
+
+`orderXSchDefinitions` covers `order-x-basic`, `order-x`, and `order-x-extended`.
+
+```package-install
+@node-zugferd/order-x-schematron-definition@beta
+```
+
+```ts title="invoicer.ts"
+import { zugferd } from "node-zugferd";
+import { orderX } from "@node-zugferd/order-x";
+import { orderXSchDefinitions } from "@node-zugferd/order-x-schematron-definition";
+import { sch } from "@node-zugferd/validator-sch";
+
+export const invoicer = zugferd({
+  profiles: [orderX],
+  plugins: [
+    sch({
+      schemaMap: orderXSchDefinitions,
+    }),
+  ],
+});
+```
+
+## Errors
+
+| Code | When it occurs | Details |
+| --- | --- | --- |
+| `VALIDATION_ERROR` | Schematron findings reject the invoice, or SaxonJS reports a validation failure. | Failed assertions and successful reports from the SVRL output are combined in `message`, separated by blank lines. Each finding has the rule id when present, the message or diagnostic, and the XPath location. |
+| `MISSING_SCH_SCHEMA` | `validate` is called for a profile id without a schema entry. | `message` identifies the profile; `fix` directs you to provide a custom schema. Add a [`schemaMap`](#custom-schemas) entry for that id. |
+| `MISSING_SCH_RESOURCE` | A stylesheet references an XML resource that is not available in `imports` or `dir`. | `data.resource` names the missing resource; `fix` explains how to add it. |
+
+```
+Schematron assertion failed (BR-01): <message> at <location>
+```
+
+A successful report uses `Schematron report triggered`. When a rule provides no message, its diagnostic is used, then `no message provided`.
+
+These codes are available on `invoicer.$ERROR_CODES`. See the [error reference](/docs/reference/errors) for coded error handling.
+
+## Options
+
+<TypeTable
+	type={{
+		autoRun: {
+			type: "boolean",
+			description:
+				"Validate XML produced by create and XML read by parse. Set to false to leave validation to explicit sch.validate calls; this also disables the parser's automatic Schematron check.",
+			default: "true",
+			required: false,
+		},
+		schemaMap: {
+			type: 'Record<string, { content: string, imports?: Record<string, string> } | { path: string, dir?: string }>',
+			description:
+				"Compiled SEF stylesheets keyed by profile id, merged over the bundled Factur-X rules. Use content and imports to keep rules in memory, or path and dir to read them from disk. A listed id replaces the bundled rules.",
+			required: false,
+		},
+	}}
+/>
+
+## Compared to XSD
+
+[XSD](/docs/plugins/validators/xsd) checks the document structure, element order, and data types. Schematron checks business rules across elements, such as whether amounts and dates agree. Both run in-process without Java and can be registered together on the same instance.
+
+## Compared to Mustang
+
+[Mustang](/docs/plugins/validators/mustang) starts a Java process and runs the Mustang CLI, so it is slower and needs a Java runtime. In return, it checks the XML schema, profile business rules, and PDF/A compliance. Schematron runs in JavaScript and only applies the rules in the stylesheet you provide; it does not check PDF/A.

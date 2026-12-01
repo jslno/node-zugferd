@@ -6,7 +6,12 @@
   },
   "global": {
     "ui": "tui",
-    "inputs": ["tsconfig.json", "tsconfig.base.json", "pnpm-workspace.yaml"]
+    "inputs": [
+      "tsconfig.json",
+      "tsconfig.base.json",
+      "pnpm-workspace.yaml",
+      "scripts/validators/**"
+    ]
   },
   "tasks": {
     "dev": {

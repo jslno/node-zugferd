@@ -1,0 +1,41 @@
+{
+  "name": "@node-zugferd/validator-sch",
+  "version": "1.0.0-beta.1",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jslno/node-zugferd.git",
+    "directory": "packages/validators/sch"
+  },
+  "homepage": "https://node-zugferd.com/docs/plugins/validators/sch",
+  "type": "module",
+  "license": "MIT",
+  "main": "dist/index.mjs",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.mts",
+  "scripts": {
+    "build": "tsdown --config-loader tsx",
+    "dev": "tsdown --watch --config-loader tsx",
+    "lint:package": "publint run --strict --pack false",
+    "lint:types": "attw --profile esm-only --pack .",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest",
+    "coverage": "vitest run --coverage --coverage.provider=istanbul"
+  },
+  "dependencies": {
+    "@node-zugferd/core": "workspace:*",
+    "saxonjs-he": "3.0.0-beta2"
+  },
+  "devDependencies": {
+    "tsdown": "catalog:"
+  },
+  "exports": {
+    ".": {
+      "dev-source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}
