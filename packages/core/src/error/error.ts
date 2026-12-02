@@ -6,15 +6,62 @@ export type ZugferdErrorCallParams = {
 	sources?: string[];
 };
 
-function serializeCause(cause: unknown): unknown {
-	if (cause instanceof Error && !("toJSON" in cause)) {
+function serializeCause(cause: unknown, seen = new Set<Error>()): unknown {
+	if (cause instanceof Error) {
+		// Detect circular references
+		if (seen.has(cause)) {
+			return { circular: true, name: cause.name, message: cause.message };
+		}
+
+		seen.add(cause);
+
+		// For ZugferdError instances, use default serialization to avoid double-processing
+		// the cause chain (ZugferdError.toJSON already calls serializeCause internally)
+		const isZugferdError =
+			typeof (cause as { code?: unknown }).code === "string" &&
+			typeof (cause as { reason?: unknown }).reason === "string";
+
+		if (isZugferdError) {
+			return {
+				...cause,
+				name: cause.name,
+				message: cause.message,
+				stack: cause.stack,
+				cause:
+					cause.cause !== undefined
+						? serializeCause(cause.cause, seen)
+						: undefined,
+			};
+		}
+
+		// Check if the error has a custom toJSON method that should be preserved
+		const toJSON = (cause as { toJSON?: () => unknown }).toJSON;
+		if (typeof toJSON === "function") {
+			// Call the custom toJSON method to preserve custom JSON output
+			const customJson = toJSON.call(cause);
+
+			// If the custom toJSON returns an object, preserve it but ensure cause chain is serialized
+			if (customJson && typeof customJson === "object" && customJson !== null) {
+				const result = { ...customJson } as Record<string, unknown>;
+
+				// Handle the cause if it exists and needs processing
+				if (cause.cause !== undefined) {
+					result.cause = serializeCause(cause.cause, seen);
+				}
+
+				return result;
+			}
+		}
+
 		return {
 			...cause,
 			name: cause.name,
 			message: cause.message,
 			stack: cause.stack,
 			cause:
-				cause.cause !== undefined ? serializeCause(cause.cause) : undefined,
+				cause.cause !== undefined
+					? serializeCause(cause.cause, seen)
+					: undefined,
 		};
 	}
 

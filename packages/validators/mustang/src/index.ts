@@ -258,7 +258,7 @@ function parseValidatorResult(
 
 function run(cmd: [string, ...string[]], opts?: { cwd?: string }) {
 	return new Promise<{ stdout: string; stderr: string; code: number | null }>(
-		(resolve) => {
+		(resolve, reject) => {
 			const proc = spawn(cmd[0], cmd.slice(1), {
 				cwd: opts?.cwd,
 				stdio: ["ignore", "pipe", "pipe"],
@@ -268,17 +268,35 @@ function run(cmd: [string, ...string[]], opts?: { cwd?: string }) {
 			let stdout = "";
 			let stderr = "";
 
-			proc.stdout.on("data", (d) => {
-				stdout += d.toString("utf-8");
-			});
+			const stdoutHandler = (d: Uint8Array) => {
+				stdout += new TextDecoder("utf-8").decode(d);
+			};
 
-			proc.stderr.on("data", (d) => {
-				stderr += d.toString("utf-8");
-			});
+			const stderrHandler = (d: Uint8Array) => {
+				stderr += new TextDecoder("utf-8").decode(d);
+			};
 
-			proc.on("close", (code) => {
+			const errorHandler = (err: Error) => {
+				cleanup();
+				reject(err);
+			};
+
+			const closeHandler = (code: number | null) => {
+				cleanup();
 				resolve({ stdout, stderr, code });
-			});
+			};
+
+			const cleanup = () => {
+				proc.stdout?.removeListener("data", stdoutHandler);
+				proc.stderr?.removeListener("data", stderrHandler);
+				proc.removeListener("error", errorHandler);
+				proc.removeListener("close", closeHandler);
+			};
+
+			proc.stdout.on("data", stdoutHandler);
+			proc.stderr.on("data", stderrHandler);
+			proc.on("error", errorHandler);
+			proc.on("close", closeHandler);
 		},
 	);
 }
