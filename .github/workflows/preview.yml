@@ -20,7 +20,7 @@ jobs:
           filters: |
             packages:
               - 'packages/**'
-  build:
+  publish:
     runs-on: ubuntu-latest
     needs: changes
     if: needs.changes.outputs.packages == 'true'
