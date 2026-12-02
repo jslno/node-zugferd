@@ -6,15 +6,24 @@ export type ZugferdErrorCallParams = {
 	sources?: string[];
 };
 
-function serializeCause(cause: unknown): unknown {
+function serializeCause(cause: unknown, seen = new Set<Error>()): unknown {
 	if (cause instanceof Error && !("toJSON" in cause)) {
+		// Detect circular references
+		if (seen.has(cause)) {
+			return { circular: true, name: cause.name, message: cause.message };
+		}
+
+		seen.add(cause);
+
 		return {
 			...cause,
 			name: cause.name,
 			message: cause.message,
 			stack: cause.stack,
 			cause:
-				cause.cause !== undefined ? serializeCause(cause.cause) : undefined,
+				cause.cause !== undefined
+					? serializeCause(cause.cause, seen)
+					: undefined,
 		};
 	}
 

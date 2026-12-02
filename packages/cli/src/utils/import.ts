@@ -11,6 +11,9 @@ export type ImportPackageConfig = {
 
 const promises = new Map<string, Promise<Result<any>>>();
 
+// Cache size limit to prevent unbounded growth in long-running processes
+const MAX_CACHE_SIZE = 100;
+
 export const importPackage = <R>(
 	path: string,
 	cfg?: ImportPackageConfig,
@@ -37,7 +40,24 @@ export const importPackage = <R>(
 	);
 
 	promises.set(path, promise);
+
+	// Evict oldest entry if cache grows too large
+	if (promises.size > MAX_CACHE_SIZE) {
+		const firstKey = promises.keys().next().value;
+		if (firstKey !== undefined) {
+			promises.delete(firstKey);
+		}
+	}
+
 	return promise;
+};
+
+/**
+ * Clear the import cache. Useful for testing or long-running processes.
+ * @internal
+ */
+export const clearImportCache = () => {
+	promises.clear();
 };
 
 export const importPlugin = async <
