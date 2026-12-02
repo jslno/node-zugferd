@@ -16,30 +16,41 @@ describe("importPackage", () => {
 		});
 
 		it("should clear cache when requested", async () => {
-			await importPackage("node:path");
+			const firstPromise = importPackage("node:path");
+			const firstResult = await firstPromise;
+			expect(firstResult.error).toBeNull();
 
 			clearImportCache();
 
-			const result = await importPackage("node:path");
-			expect(result.error).toBeNull();
+			const secondPromise = importPackage("node:path");
+			const secondResult = await secondPromise;
+			expect(secondResult.error).toBeNull();
+
+			// Clearing the cache should produce a fresh promise rather than the cached one
+			expect(secondPromise).not.toBe(firstPromise);
 		});
 
 		it("should not grow unbounded", async () => {
 			clearImportCache();
 
-			// Import more than MAX_CACHE_SIZE (100) packages
+			// Save a promise for a valid import that should eventually be evicted
+			const originalPromise = importPackage("node:fs");
+			const originalResult = await originalPromise;
+			expect(originalResult.error).toBeNull();
+
+			// Import more than MAX_CACHE_SIZE (100) packages so the oldest entry is evicted
 			const imports = [];
 			for (let i = 0; i < 150; i++) {
 				// Use node:path repeatedly to avoid actual package installations
 				imports.push(importPackage(`node:path?${i}`));
 			}
-
 			await Promise.allSettled(imports);
 
-			// Cache should have evicted oldest entries
-			// This is a behavioral test - we can't directly inspect cache size
-			// but we ensure it doesn't throw or cause memory issues
-			expect(true).toBe(true);
+			// The original promise should have been evicted, so a new import returns a different promise
+			const reimportPromise = importPackage("node:fs");
+			const reimportResult = await reimportPromise;
+			expect(reimportResult.error).toBeNull();
+			expect(reimportPromise).not.toBe(originalPromise);
 		});
 	});
 });

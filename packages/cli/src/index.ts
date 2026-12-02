@@ -11,10 +11,7 @@ import { validate } from "./commands/validate";
 
 // handle exit
 // Only register signal handlers in CLI context (not when imported as library)
-if (
-	require.main === module ||
-	import.meta.url === `file://${process.argv[1]}`
-) {
+if (import.meta.url === `file://${process.argv[1]}`) {
 	const sigintHandler = () => process.exit(0);
 	const sigtermHandler = () => process.exit(0);
 	process.on("SIGINT", sigintHandler);

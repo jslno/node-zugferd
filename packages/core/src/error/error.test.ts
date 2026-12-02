@@ -140,6 +140,40 @@ describe("ZugferdError", () => {
 
 			expect(json.cause).toBeDefined();
 		});
+
+		it("should serialize nested ZugferdError cause chains via JSON.stringify", () => {
+			const zugferdError1 = new ZugferdError({
+				code: "NESTED_1",
+				reason: "Nested error 1",
+			});
+
+			const plainError = new Error("plain error");
+
+			// Create a cycle: ZugferdError -> plain Error -> ZugferdError
+			zugferdError1.cause = plainError;
+			plainError.cause = zugferdError1;
+
+			// JSON.stringify must not throw despite the cycle
+			expect(() => JSON.stringify(zugferdError1)).not.toThrow();
+		});
+
+		it("should serialize nested ZugferdError wrapping plain Error cycle via JSON.stringify", () => {
+			const zugferdErrorOuter = new ZugferdError({
+				code: "OUTER",
+				reason: "Outer error",
+			});
+
+			const zugferdErrorInner = new ZugferdError({
+				code: "INNER",
+				reason: "Inner error",
+				cause: zugferdErrorOuter,
+			});
+
+			// Create a cycle: outer ZugferdError -> inner ZugferdError -> outer ZugferdError
+			zugferdErrorOuter.cause = zugferdErrorInner;
+
+			expect(() => JSON.stringify(zugferdErrorOuter)).not.toThrow();
+		});
 	});
 
 	describe("isZugferdError", () => {

@@ -168,7 +168,7 @@ function install({
 			},
 			(error, _stdout, stderr) => {
 				if (error) {
-					reject(new Error(stderr));
+					reject(new Error(stderr || error.message, { cause: error }));
 					return;
 				}
 				resolve(true);
