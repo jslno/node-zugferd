@@ -10,8 +10,13 @@ import { upgrade } from "./commands/upgrade";
 import { validate } from "./commands/validate";
 
 // handle exit
-process.on("SIGINT", () => process.exit(0));
-process.on("SIGTERM", () => process.exit(0));
+// Only register signal handlers in CLI context (not when imported as library)
+if (import.meta.url === `file://${process.argv[1]}`) {
+	const sigintHandler = () => process.exit(0);
+	const sigtermHandler = () => process.exit(0);
+	process.on("SIGINT", sigintHandler);
+	process.on("SIGTERM", sigtermHandler);
+}
 
 async function main() {
 	const program = new Command("node-zugferd");

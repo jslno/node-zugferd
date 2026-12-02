@@ -160,12 +160,19 @@ function install({
 	const command = `${installCommand}${flags.length > 0 ? ` ${flags.join(" ")}` : ""} ${Array.isArray(dependencies) ? dependencies.join(" ") : dependencies}`;
 
 	return new Promise((resolve, reject) => {
-		exec(command, { cwd }, (error, _stdout, stderr) => {
-			if (error) {
-				reject(new Error(stderr));
-				return;
-			}
-			resolve(true);
-		});
+		exec(
+			command,
+			{
+				cwd,
+				timeout: 300000, // 5 minute timeout for package installation
+			},
+			(error, _stdout, stderr) => {
+				if (error) {
+					reject(new Error(stderr || error.message, { cause: error }));
+					return;
+				}
+				resolve(true);
+			},
+		);
 	});
 }

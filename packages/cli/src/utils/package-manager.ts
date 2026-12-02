@@ -147,13 +147,17 @@ const cliStrategy: Strategy = async ({ cwd }) => {
 
 async function getVersion(pkgManager: PackageManager): Promise<string | null> {
 	const version = await new Promise<string | null>((resolve) => {
-		exec(`${pkgManager} -v`, (err, stdout) => {
-			if (err) {
-				resolve(null);
-				return;
-			}
-			resolve(stdout.trim());
-		});
+		exec(
+			`${pkgManager} -v`,
+			{ timeout: 10000 }, // 10 second timeout
+			(err, stdout) => {
+				if (err) {
+					resolve(null);
+					return;
+				}
+				resolve(stdout.trim());
+			},
+		);
 	});
 
 	return version;
