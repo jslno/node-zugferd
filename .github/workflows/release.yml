@@ -32,6 +32,7 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -42,20 +43,19 @@ jobs:
       - name: Generate App Token
         id: app-token
         uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-        if: vars.APP_ID != ''
+        if: vars.GITHUB_APP_ID != ''
         with:
-          app-id: ${{ vars.APP_ID }}
-          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          app-id: ${{ vars.GITHUB_APP_ID }}
+          private-key: ${{ secrets.GITHUB_APP_PRIVATE_KEY }}
           permission-contents: write
 
       - run: npx changelogithub
-        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
-      - run: pnpm install --ignore-scripts --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -69,20 +69,20 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |
           TAG="${RELEASE_TAG:-${GITHUB_REF#refs/tags/}}"
-          TARGET_SHA=$(git rev-parse "$TAG^{commit}")
           if [[ "$TAG" =~ -(next|canary|beta|rc) ]]; then
               # Extract pre-release tag (e.g., beta, rc)
               NPM_TAG=${BASH_REMATCH[1]}
           else
               # Check if the commit is on the main branch or a version branch
               git fetch origin main
-              CURRENT_BRANCH=$(git branch -r --contains "$TARGET_SHA" | grep -E 'origin/(main|v[0-9]+\.x-latest)' | head -1 | sed 's/.*origin\///')
+              CURRENT_BRANCH=$(git branch -r --contains "$(git rev-parse HEAD)" | grep -E 'origin/(main|v[0-9]+\.[0-9]+\.x)' | head -1 | sed 's/.*origin\///')
 
               if [[ "$CURRENT_BRANCH" == "main" ]]; then
                   NPM_TAG="latest"
-              elif [[ "$CURRENT_BRANCH" =~ ^v[0-9]+\.[0-9]+\.x-latest$ ]]; then
-                  # For version branches like v1.3.x-latest, v1.4.x-latest, use "latest" tag
-                  NPM_TAG="latest"
+              elif [[ "$CURRENT_BRANCH" =~ ^v([0-9]+\.[0-9]+)\.x$ ]]; then
+                  # For version branches like v1.3.x, v1.4.x, use the version as npm tag
+                  # Use "release-X.Y" format to avoid SemVer range conflict (npm rejects "1.4" and "v1.4")
+                  NPM_TAG="release-${BASH_REMATCH[1]}"
               else
                   echo "The tagged commit is not on the main branch or a version branch (v*.*.x-latest)."
                   echo "::error ::Releases with the 'latest' npm tag must be on the main branch or a version branch."
@@ -97,4 +97,4 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
           NPM_TAG: ${{ steps.determine-npm-tag.outputs.npm_tag }}
-        run: pnpm stage publish --recursive --access public --no-git-checks --tag "$NPM_TAG"
+        run: pnpm publish --recursive --filter "./packages/**/*" --access public --no-git-checks --tag "$NPM_TAG"
