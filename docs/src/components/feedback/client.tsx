@@ -17,6 +17,7 @@ import {
 	useTransition,
 } from "react";
 import { z } from "zod/mini";
+import { toast } from "@/components/ui/toast";
 import { cn } from "../../lib/utils";
 import { buttonVariants } from "../ui/button";
 import { Collapsible, CollapsibleContent } from "../ui/collapsible";
@@ -69,6 +70,11 @@ export function Feedback({
 				setOpinion(null);
 			} catch (error) {
 				console.error("onPageFeedbackAction failed:", error);
+				toast.add({
+					type: "error",
+					title: "Failed to send feedback",
+					description: (error as any)?.message ?? "An unknown error occurred",
+				});
 			}
 		});
 
@@ -405,6 +411,11 @@ function FeedbackTextForm({
 				setMessage("");
 			} catch (error) {
 				console.error("onSubmit failed:", error);
+				toast.add({
+					type: "error",
+					title: "Failed to send feedback",
+					description: (error as any)?.message ?? "An unknown error occurred",
+				});
 			}
 		});
 
