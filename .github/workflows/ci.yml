@@ -14,6 +14,25 @@ env:
   TURBO_TEAM: ${{ vars.TURBO_TEAM || github.repository_owner }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            code:
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - '.nvmrc'
+              - 'tsconfig*'
+
   lint:
     runs-on: ubuntu-latest
     permissions:
@@ -122,6 +141,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     permissions:
       contents: read
     concurrency:
