@@ -18,9 +18,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read
+      contents: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
     steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
@@ -30,6 +36,7 @@ jobs:
               - 'e2e/**'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
+              - 'package.json'
               - 'turbo.json'
               - '.nvmrc'
               - 'tsconfig*'
@@ -200,7 +207,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    needs: [smoke, integration, profiles-integration]
+    needs: [changes, smoke, integration, profiles-integration]
     permissions:
       contents: read
     if: always()
