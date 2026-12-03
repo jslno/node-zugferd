@@ -188,31 +188,38 @@ async function Release({
 		return acc;
 	}, new Map<number, NonNullable<Release["commits"][number]["author"]>>());
 
+	const badges = (
+		<>
+			{isLatest && (
+				<Badge className="bg-emerald-500/10 text-emerald-500 focus-visible:ring-emerald-500/20 dark:bg-emerald-500/20 dark:focus-visible:bg-emerald-500/40 [a]:hover:bg-emerald-500/20">
+					Latest
+				</Badge>
+			)}
+			{release.prerelease && (
+				<Badge className="bg-amber-500/10 text-amber-500 focus-visible:ring-amber-500/20 dark:bg-amber-500/20 dark:focus-visible:bg-amber-500/40 [a]:hover:bg-amber-500/20">
+					Pre-Release
+				</Badge>
+			)}
+			{hasBreakingChanges && (
+				<Badge className="bg-violet-500/10 text-violet-500 focus-visible:ring-violet-500/20 dark:bg-violet-500/20 dark:focus-visible:bg-violet-500/40 [a]:hover:bg-violet-500/20">
+					Breaking Changes
+				</Badge>
+			)}
+		</>
+	);
+
 	return (
 		<section id={release.tag_name}>
 			<div id={isLatest ? "latest" : undefined}>
-				<h2 className="flex items-center gap-2 mb-1!">
+				<h2 className="flex items-center flex-wrap gap-2 mb-1!">
 					{!!release.name ? release.name : release.tag_name}
-					{isLatest && (
-						<Badge className="bg-emerald-500/10 text-emerald-500 focus-visible:ring-emerald-500/20 dark:bg-emerald-500/20 dark:focus-visible:bg-emerald-500/40 [a]:hover:bg-emerald-500/20">
-							Latest
-						</Badge>
-					)}
-					{release.prerelease && (
-						<Badge className="bg-amber-500/10 text-amber-500 focus-visible:ring-amber-500/20 dark:bg-amber-500/20 dark:focus-visible:bg-amber-500/40 [a]:hover:bg-amber-500/20">
-							Pre-Release
-						</Badge>
-					)}
-					{hasBreakingChanges && (
-						<Badge className="bg-violet-500/10 text-violet-500 focus-visible:ring-violet-500/20 dark:bg-violet-500/20 dark:focus-visible:bg-violet-500/40 [a]:hover:bg-violet-500/20">
-							Breaking Changes
-						</Badge>
-					)}
+					<div className="hidden sm:flex items-center gap-2">{badges}</div>
 				</h2>
 				<p className="text-xs flex items-center gap-1.5 font-medium [&_svg]:size-3.5 text-muted-foreground">
 					<CalendarIcon />
 					<FormatDate date={release.created_at} />
 				</p>
+				<div className="flex items-center gap-2 sm:hidden">{badges}</div>
 			</div>
 
 			<Content />

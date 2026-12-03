@@ -45,9 +45,13 @@ let instance: Octokit | undefined;
 
 export async function getOctokit(): Promise<Octokit> {
 	if (instance) return instance;
+
+	// Normalize private key: env vars set in CI/CD platforms often contain
+	// literal \n escape sequences instead of actual newlines.
+	const privateKey = env.GITHUB_APP_PRIVATE_KEY?.replace(/\\n/g, "\n");
 	const app = new App({
 		appId: env.GITHUB_APP_ID,
-		privateKey: env.GITHUB_APP_PRIVATE_KEY,
+		privateKey: privateKey,
 	});
 
 	const { data } = await app.octokit.request(
@@ -97,25 +101,37 @@ export async function onPageFeedbackAction(
 	feedback: PageFeedback,
 ): Promise<ActionResponse> {
 	"use server";
-	feedback = pageFeedback.parse(feedback);
-	const url = new URL(feedback.url);
-	return createDiscussionThread(
-		url.pathname,
-		`[${feedback.opinion}] ${feedback.message}\n\n> Forwarded from user feedback.`,
-	);
+	try {
+		feedback = pageFeedback.parse(feedback);
+		const url = new URL(feedback.url);
+		return await createDiscussionThread(
+			url.pathname,
+			`[${feedback.opinion}] ${feedback.message}\n\n> Forwarded from user feedback.`,
+		);
+	} catch (error) {
+		console.error("onPageFeedbackAction failed:", error);
+		return { githubUrl: undefined };
+	}
 }
+
 export async function onBlockFeedbackAction(
 	feedback: BlockFeedback,
 ): Promise<ActionResponse> {
 	"use server";
-	feedback = blockFeedback.parse(feedback);
-	const url = new URL(feedback.url);
-	url.hash = feedback.blockId;
-	return createDiscussionThread(
-		url.pathname,
-		`> ${feedback.blockBody}\n\n${feedback.message}\n\n> [Forwarded from user feedback](${url.href}).`,
-	);
+	try {
+		feedback = blockFeedback.parse(feedback);
+		const url = new URL(feedback.url);
+		url.hash = feedback.blockId;
+		return await createDiscussionThread(
+			url.pathname,
+			`> ${feedback.blockBody}\n\n${feedback.message}\n\n> [Forwarded from user feedback](${url.href}).`,
+		);
+	} catch (error) {
+		console.error("onBlockFeedbackAction failed:", error);
+		return { githubUrl: undefined };
+	}
 }
+
 async function createDiscussionThread(pageId: string, body: string) {
 	const octokit = await getOctokit();
 	const destination = await getFeedbackDestination();
@@ -126,6 +142,7 @@ async function createDiscussionThread(pageId: string, body: string) {
 		throw new Error(
 			`Please create a "${DocsCategory}" category in GitHub Discussion`,
 		);
+
 	const title = `Feedback for ${pageId}`;
 	const queryResult: {
 		search: {
@@ -133,7 +150,9 @@ async function createDiscussionThread(pageId: string, body: string) {
 		};
 	} = await octokit.graphql(`
             query {
-              search(type: DISCUSSION, query: ${JSON.stringify(`"${title}" in:title repo:${gitConfig.user}/${gitConfig.repo} author:@me`)}, first: 10) {
+              search(type: DISCUSSION, query: ${JSON.stringify(
+								`"${title}" in:title repo:${gitConfig.user}/${gitConfig.repo} author:@me`,
+							)} first: 10) {
                 nodes {
                   ... on Discussion { id, title, url }
                 }
