@@ -59,13 +59,17 @@ export function Feedback({
 				message,
 			};
 
-			const response = await onSendAction(feedback);
-			setPrevious({
-				response,
-				...feedback,
-			});
-			setMessage("");
-			setOpinion(null);
+			try {
+				const response = await onSendAction(feedback);
+				setPrevious({
+					response,
+					...feedback,
+				});
+				setMessage("");
+				setOpinion(null);
+			} catch (error) {
+				console.error("onPageFeedbackAction failed:", error);
+			}
 		});
 
 		e?.preventDefault();
@@ -392,12 +396,16 @@ function FeedbackTextForm({
 				message,
 			};
 
-			const response = await onSendAction(feedback);
-			setPrevious({
-				response,
-				...feedback,
-			});
-			setMessage("");
+			try {
+				const response = await onSendAction(feedback);
+				setPrevious({
+					response,
+					...feedback,
+				});
+				setMessage("");
+			} catch (error) {
+				console.error("onSubmit failed:", error);
+			}
 		});
 
 		e?.preventDefault();

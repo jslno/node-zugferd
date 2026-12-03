@@ -110,7 +110,7 @@ export async function onPageFeedbackAction(
 		);
 	} catch (error) {
 		console.error("onPageFeedbackAction failed:", error);
-		return { githubUrl: undefined };
+		throw error;
 	}
 }
 
@@ -128,7 +128,7 @@ export async function onBlockFeedbackAction(
 		);
 	} catch (error) {
 		console.error("onBlockFeedbackAction failed:", error);
-		return { githubUrl: undefined };
+		throw error;
 	}
 }
 
