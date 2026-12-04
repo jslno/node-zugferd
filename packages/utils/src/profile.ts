@@ -94,7 +94,7 @@ type MergedProfileOutput<
 
 export type { MergedProfileInput, MergedProfileOutput };
 
-type ProfileData<Output> = Output & Record<string, any>;
+export type ProfileData<Output> = Output & Record<string, any>;
 
 export type CompactProfileSchema<Input, Output> =
 	| BaseSchema<Input, Output, BaseIssue<unknown>>
