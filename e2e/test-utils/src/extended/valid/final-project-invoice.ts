@@ -183,7 +183,7 @@ export const finalProjectInvoiceData: typeof extended.$Infer.Input = {
 							rateApplicablePercent: 19,
 						},
 					],
-					precendingInvoice: {
+					precedingInvoice: {
 						issuerAssignedId: "R202506-01",
 						date: new Date("2025-06-01"),
 					},
@@ -199,7 +199,7 @@ export const finalProjectInvoiceData: typeof extended.$Infer.Input = {
 							rateApplicablePercent: 19,
 						},
 					],
-					precendingInvoice: {
+					precedingInvoice: {
 						issuerAssignedId: "R202508-01",
 						date: new Date("2025-08-01"),
 					},
@@ -215,7 +215,7 @@ export const finalProjectInvoiceData: typeof extended.$Infer.Input = {
 							rateApplicablePercent: 19,
 						},
 					],
-					precendingInvoice: {
+					precedingInvoice: {
 						issuerAssignedId: "R202509-01",
 						date: new Date("2025-09-02"),
 					},

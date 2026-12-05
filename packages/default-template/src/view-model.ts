@@ -413,7 +413,7 @@ export const invoiceView = (
 	);
 
 	const period = rec(debit?.invoicingPeriod);
-	const preceding = list(debit?.precendingInvoices).flatMap((invoice) => {
+	const preceding = list(debit?.precedingInvoices).flatMap((invoice) => {
 		const item = rec(invoice);
 		return rows(
 			labeled(t.precedingInvoice, textOf(item?.issuerAssignedId)),

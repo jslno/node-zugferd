@@ -1044,7 +1044,7 @@ export const schema = defineProfileSchema(
 											id: "BG-22",
 										}),
 									),
-									precendingInvoices: pipe(
+									precedingInvoices: pipe(
 										nullish(
 											array(
 												object({

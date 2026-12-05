@@ -434,7 +434,7 @@ export const simpleFinalConstructionInvoiceData: typeof extended.$Infer.Input =
 								rateApplicablePercent: 19,
 							},
 						],
-						precendingInvoice: {
+						precedingInvoice: {
 							issuerAssignedId: "AR 210111",
 							typeCode: "875",
 							date: new Date("2025-05-30"),
@@ -451,7 +451,7 @@ export const simpleFinalConstructionInvoiceData: typeof extended.$Infer.Input =
 								rateApplicablePercent: 19,
 							},
 						],
-						precendingInvoice: {
+						precedingInvoice: {
 							issuerAssignedId: "AR 210112",
 							typeCode: "875",
 							date: new Date("2025-06-10"),
