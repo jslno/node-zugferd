@@ -349,7 +349,7 @@ export const simpleConstructionProFormaInvoice2Data: typeof extended.$Infer.Inpu
 					prepaidAmount: 0,
 					duePayableAmount: 15_291.5,
 				},
-				precendingInvoices: [
+				precedingInvoices: [
 					{
 						issuerAssignedId: "AR 210111",
 						issueDate: new Date("2025-05-30"),

@@ -203,7 +203,7 @@ export function enforceBasicWlRules(data: unknown, ctx: Ctx): void {
 		}
 	}
 
-	for (const invoice of items(readPath(debit, ["precendingInvoices"]))) {
+	for (const invoice of items(readPath(debit, ["precedingInvoices"]))) {
 		if (!present(readPath(invoice, ["issuerAssignedId"]))) {
 			fail(
 				ctx,

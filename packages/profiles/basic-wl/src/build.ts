@@ -931,22 +931,22 @@ function buildApplicableHeaderTradeSettlement(
 	);
 
 	if (
-		data.transaction.debit.precendingInvoices?.length &&
-		data.transaction.debit.precendingInvoices.length > 0
+		data.transaction.debit.precedingInvoices?.length &&
+		data.transaction.debit.precedingInvoices.length > 0
 	) {
-		for (const precendingInvoice of data.transaction.debit.precendingInvoices) {
+		for (const precedingInvoice of data.transaction.debit.precedingInvoices) {
 			const invoiceReferencedDocument = applicableHeaderTradeSettlement.ele(
 				"ram:InvoiceReferencedDocument",
 			);
 			invoiceReferencedDocument
 				.ele("ram:IssuerAssignedID")
-				.txt(precendingInvoice.issuerAssignedId);
-			if (precendingInvoice.issueDate) {
+				.txt(precedingInvoice.issuerAssignedId);
+			if (precedingInvoice.issueDate) {
 				invoiceReferencedDocument
 					.ele("ram:FormattedIssueDateTime")
 					.ele("qdt:DateTimeString")
-					.txt(precendingInvoice.issueDate.value)
-					.att("format", precendingInvoice.issueDate.format);
+					.txt(precedingInvoice.issueDate.value)
+					.att("format", precedingInvoice.issueDate.format);
 			}
 		}
 	}

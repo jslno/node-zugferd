@@ -235,11 +235,11 @@ describe("basic WL business rules", () => {
 
 	it("requires a preceding invoice reference", async () => {
 		const missing = validInvoice();
-		missing.transaction.debit.precendingInvoices = [{}];
+		missing.transaction.debit.precedingInvoices = [{}];
 		await expect(check(missing)).rejects.toMatchObject({ cause: "BR-55" });
 
 		const present = validInvoice();
-		present.transaction.debit.precendingInvoices = [
+		present.transaction.debit.precedingInvoices = [
 			{ issuerAssignedId: "INV-1" },
 		];
 		await expect(check(present)).resolves.toBeUndefined();

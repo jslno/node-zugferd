@@ -2239,8 +2239,8 @@ function buildSpecifiedLineTradeSettlement(
 	}
 
 	if (
-		line.billing.precendingInvoices?.length &&
-		line.billing.precendingInvoices.length > 0
+		line.billing.precedingInvoices?.length &&
+		line.billing.precedingInvoices.length > 0
 	) {
 		const refNode =
 			(
@@ -2259,7 +2259,7 @@ function buildSpecifiedLineTradeSettlement(
 					),
 				)
 			)?.node ?? null;
-		for (const precendingInvoice of line.billing.precendingInvoices) {
+		for (const precedingInvoice of line.billing.precedingInvoices) {
 			const invoiceReferencedDocument = fragment().ele(
 				"ram:InvoiceReferencedDocument",
 			);
@@ -2270,26 +2270,26 @@ function buildSpecifiedLineTradeSettlement(
 
 			invoiceReferencedDocument
 				.ele("ram:IssuerAssignedID")
-				.txt(precendingInvoice.issuerAssignedId);
+				.txt(precedingInvoice.issuerAssignedId);
 
-			if (precendingInvoice.lineId) {
+			if (precedingInvoice.lineId) {
 				invoiceReferencedDocument
 					.ele("ram:LineID")
-					.txt(precendingInvoice.lineId);
+					.txt(precedingInvoice.lineId);
 			}
 
-			if (precendingInvoice.typeCode) {
+			if (precedingInvoice.typeCode) {
 				invoiceReferencedDocument
 					.ele("ram:TypeCode")
-					.txt(precendingInvoice.typeCode.value);
+					.txt(precedingInvoice.typeCode.value);
 			}
 
-			if (precendingInvoice.date) {
+			if (precedingInvoice.date) {
 				invoiceReferencedDocument
 					.ele("ram:FormattedIssueDateTime")
 					.ele("qdt:DateTimeString")
-					.txt(precendingInvoice.date.value)
-					.att("format", precendingInvoice.date.format);
+					.txt(precedingInvoice.date.value)
+					.att("format", precedingInvoice.date.format);
 			}
 		}
 	}
@@ -6735,21 +6735,21 @@ function buildApplicableHeaderTradeSettlement(
 	}
 
 	if (
-		data.transaction.debit.precendingInvoices?.length &&
-		data.transaction.debit.precendingInvoices.length > 0
+		data.transaction.debit.precedingInvoices?.length &&
+		data.transaction.debit.precedingInvoices.length > 0
 	) {
 		const invoiceReferenceDocumentNodes = findAllNodes(
 			applicableHeaderTradeSettlement,
 			(node) => node.node.nodeName === "ram:InvoiceReferenceDocument",
 		);
-		for (let i = 0; i < data.transaction.debit.precendingInvoices.length; i++) {
-			const precendingInvoice = data.transaction.debit.precendingInvoices[i];
+		for (let i = 0; i < data.transaction.debit.precedingInvoices.length; i++) {
+			const precedingInvoice = data.transaction.debit.precedingInvoices[i];
 			const invoiceReferenceDocument = invoiceReferenceDocumentNodes[i];
-			if (!precendingInvoice || !invoiceReferenceDocument) continue;
+			if (!precedingInvoice || !invoiceReferenceDocument) continue;
 
-			if (precendingInvoice.typeCode) {
+			if (precedingInvoice.typeCode) {
 				const typeCode = fragment().ele("ram:TypeCode");
-				typeCode.txt(precendingInvoice.typeCode);
+				typeCode.txt(precedingInvoice.typeCode);
 				const refNode =
 					findNode(
 						`BT-26-00[${i}]`,
@@ -6825,26 +6825,26 @@ function buildApplicableHeaderTradeSettlement(
 					.txt(includedTax.rateApplicablePercent.toString());
 			}
 
-			if (advancePayment.precendingInvoice) {
+			if (advancePayment.precedingInvoice) {
 				const invoiceSpecifiedReferencedDocument = specifiedAdvancePayment.ele(
 					"ram:InvoiceSpecifiedReferencedDocument",
 				);
 
 				invoiceSpecifiedReferencedDocument
 					.ele("ram:IssuerAssignedID")
-					.txt(advancePayment.precendingInvoice.issuerAssignedId);
-				if (advancePayment.precendingInvoice.typeCode) {
+					.txt(advancePayment.precedingInvoice.issuerAssignedId);
+				if (advancePayment.precedingInvoice.typeCode) {
 					invoiceSpecifiedReferencedDocument
 						.ele("ram:TypeCode")
-						.txt(advancePayment.precendingInvoice.typeCode);
+						.txt(advancePayment.precedingInvoice.typeCode);
 				}
 
-				if (advancePayment.precendingInvoice.date) {
+				if (advancePayment.precedingInvoice.date) {
 					invoiceSpecifiedReferencedDocument
 						.ele("ram:FormattedIssueDateTime")
 						.ele("qdt:DateTimeString")
-						.txt(advancePayment.precendingInvoice.date.value)
-						.att("format", advancePayment.precendingInvoice.date.format);
+						.txt(advancePayment.precedingInvoice.date.value)
+						.att("format", advancePayment.precedingInvoice.date.format);
 				}
 			}
 		}

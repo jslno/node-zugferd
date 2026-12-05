@@ -2137,7 +2137,7 @@ const transaction = pipeAsync(
 											id: "BT-131-00",
 										}),
 									),
-									precendingInvoices: pipe(
+									precedingInvoices: pipe(
 										nullish(
 											array(
 												object({
@@ -6912,7 +6912,7 @@ const transaction = pipeAsync(
 									"/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedFinancialAdjustment",
 							}),
 						),
-						precendingInvoices: pipe(
+						precedingInvoices: pipe(
 							nullish(
 								array(
 									object({
@@ -7032,7 +7032,7 @@ const transaction = pipeAsync(
 													"/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:ApplicableHeaderTradeSettlement/ram:SpecifiedAdvancePayment/ram:IncludedTradeTax",
 											}),
 										),
-										precendingInvoice: pipe(
+										precedingInvoice: pipe(
 											nullish(
 												object({
 													issuerAssignedId: pipe(

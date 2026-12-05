@@ -178,7 +178,7 @@ const richInvoice = {
 				startDate: dated("2026-02-01"),
 				endDate: dated("2026-02-28"),
 			},
-			precendingInvoices: [
+			precedingInvoices: [
 				{ issuerAssignedId: "PREV-25", issueDate: dated("2026-01-15") },
 			],
 			accounting: { buyerReference: "ACC-19" },
