@@ -17,6 +17,7 @@ import {
 	useTransition,
 } from "react";
 import { z } from "zod/mini";
+import { toast } from "@/components/ui/toast";
 import { cn } from "../../lib/utils";
 import { buttonVariants } from "../ui/button";
 import { Collapsible, CollapsibleContent } from "../ui/collapsible";
@@ -59,13 +60,22 @@ export function Feedback({
 				message,
 			};
 
-			const response = await onSendAction(feedback);
-			setPrevious({
-				response,
-				...feedback,
-			});
-			setMessage("");
-			setOpinion(null);
+			try {
+				const response = await onSendAction(feedback);
+				setPrevious({
+					response,
+					...feedback,
+				});
+				setMessage("");
+				setOpinion(null);
+			} catch (error) {
+				console.error("onPageFeedbackAction failed:", error);
+				toast.add({
+					type: "error",
+					title: "Failed to send feedback",
+					description: (error as any)?.message ?? "An unknown error occurred",
+				});
+			}
 		});
 
 		e?.preventDefault();
@@ -392,12 +402,21 @@ function FeedbackTextForm({
 				message,
 			};
 
-			const response = await onSendAction(feedback);
-			setPrevious({
-				response,
-				...feedback,
-			});
-			setMessage("");
+			try {
+				const response = await onSendAction(feedback);
+				setPrevious({
+					response,
+					...feedback,
+				});
+				setMessage("");
+			} catch (error) {
+				console.error("onSubmit failed:", error);
+				toast.add({
+					type: "error",
+					title: "Failed to send feedback",
+					description: (error as any)?.message ?? "An unknown error occurred",
+				});
+			}
 		});
 
 		e?.preventDefault();
