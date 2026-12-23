@@ -41,7 +41,7 @@
     "@biomejs/js-api": "catalog:biome",
     "@biomejs/wasm-nodejs": "catalog:biome",
     "@turbo/gen": "^2.11.10",
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.5.0",
     "@types/node": "catalog:",
     "@types/serialize-javascript": "^5.0.4",
     "@vitest/coverage-istanbul": "catalog:vitest",

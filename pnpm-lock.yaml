@@ -272,8 +272,8 @@ importers:
         specifier: ^2.11.10
         version: 2.11.10(@types/node@26.6.6)
       '@types/bun':
-        specifier: ^1.4.4
-        version: 1.4.4
+        specifier: ^1.5.0
+        version: 1.5.0
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
@@ -926,7 +926,7 @@ importers:
     devDependencies:
       bun:
         specifier: latest
-        version: 1.4.5
+        version: 1.5.0
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -973,13 +973,13 @@ importers:
         version: 2.7.0
       deno:
         specifier: latest
-        version: 2.9.9
+        version: 2.9.10
 
   examples/kitchen-sink:
     dependencies:
       '@hono/node-server':
         specifier: ^2.1.7
-        version: 2.1.7(hono@4.13.18)
+        version: 2.1.7(hono@4.13.26)
       '@node-zugferd/basic':
         specifier: workspace:*
         version: link:../../packages/profiles/basic
@@ -1038,8 +1038,8 @@ importers:
         specifier: ^1.45.0
         version: 1.45.0
       hono:
-        specifier: ^4.13.18
-        version: 4.13.18
+        specifier: ^4.13.26
+        version: 4.13.26
       node-zugferd:
         specifier: workspace:*
         version: link:../../packages/node-zugferd
@@ -3347,35 +3347,35 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@deno/darwin-arm64@2.9.9':
-    resolution: {integrity: sha512-cDEVlGbA+EOkT68v9t5oqbMVtx9eKSqDVX04/Ht5R7oWLf0By9C0/qNWWtxqqRQ4Aw55mfmBebNJ3ClNnsePDA==}
+  '@deno/darwin-arm64@2.9.10':
+    resolution: {integrity: sha512-5yrWbeU6xIyhSiQuq2X5+BobKlv2cey35fZ2qxf/rCCXZRz0nnriQ23OE+2odN96egMhxZmtxW9VhNq0AIEybg==}
     cpu: [arm64]
     os: [darwin]
 
-  '@deno/darwin-x64@2.9.9':
-    resolution: {integrity: sha512-cBJuweQpFfxM6pDbskxcjSCvUbm08jBjgzuJ3Fn+BSaZaiG0tcGR6uN8ihJ4XuHnwqTQ0VKalcsAAVqt98F22w==}
+  '@deno/darwin-x64@2.9.10':
+    resolution: {integrity: sha512-bhMwyXqArSKtWkpSD7eCa2gUFF5n+4Ih1+v03PzVDNxFd+thoppZ6QwGoxHJkbYlAt1jpCI2S5VEiP1pd4/TmQ==}
     cpu: [x64]
     os: [darwin]
 
-  '@deno/linux-arm64-glibc@2.9.9':
-    resolution: {integrity: sha512-DimkAN9Q2gou9J7nk/LrBDIjmyozAMaWZl45wcSvhhtKCwO5cuYwm/a5ygPLzj3W2jAWG07KW0clNV/09C+UVA==}
+  '@deno/linux-arm64-glibc@2.9.10':
+    resolution: {integrity: sha512-FVksZNspfenOxc2eOI8vq/ncg3mdcrh7/0MHU/rS5dCDmesVCgQJdiRoV6dVfvLAka1Qv0RYxG8ss3bLCEX1bQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@deno/linux-x64-glibc@2.9.9':
-    resolution: {integrity: sha512-4nHu+o07n/pof1W6x1gdZXkZ2r+5P1XOaNWxDS5hzUppR2CBA5pLby8qm7d8e/+XsJrwNJwJRhINia6OFeKHXg==}
+  '@deno/linux-x64-glibc@2.9.10':
+    resolution: {integrity: sha512-Tb1+MxuGrPT3T7E+tiG0C9W/hbgakzvbkJHI9xPEWlmafODo8S+3FSHxpAQcrXG67/MCpTpB2TR6Lye1xT9S/w==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@deno/win32-arm64@2.9.9':
-    resolution: {integrity: sha512-eccifH9k1lh47qQDWAJP0O351ukdIJsPy3coFphNmVLij/82UHTK8MlKIXhG0UyUqeBJnqZTJd+Zp2s/t1PtPQ==}
+  '@deno/win32-arm64@2.9.10':
+    resolution: {integrity: sha512-iJxWFoaezZWK6GuLse2vPPYHXX1TovyChdb33LQRMX8QXqdNcihUhF4jE5wOo5johndV8nshNezzl80H/CpOgw==}
     cpu: [arm64]
     os: [win32]
 
-  '@deno/win32-x64@2.9.9':
-    resolution: {integrity: sha512-8SHHdnMa5+71OWTIGf2bcGFVqMkhwTLWW9EFVixL7Js6aMr+oAik9tHbk5aV0Sinwrg4+UnOPSBq9zoF47nnqA==}
+  '@deno/win32-x64@2.9.10':
+    resolution: {integrity: sha512-MNLQPWNm4DgeMOUIswIfBT5oyIhQJsMvlvYR6ARQ7t6Bv9EQXLc8X9iFTJ14fP13zbeTrMntCAHm0CebMZRF9w==}
     cpu: [x64]
     os: [win32]
 
@@ -4812,67 +4812,67 @@ packages:
     peerDependencies:
       '@opentelemetry/api': ^1.10.0
 
-  '@oven/bun-darwin-aarch64@1.4.5':
-    resolution: {integrity: sha512-4MIFXHmctH2EhAxLXm2/qxNtv17dFtLJylvaOCsrgq6KSqHTs6eW5YSrJjRbJxYUJaR901fsN8JfZOa+CsWpWQ==}
+  '@oven/bun-darwin-aarch64@1.5.0':
+    resolution: {integrity: sha512-4TxAYZCfVYcbjWLSCJQHnSHy6MO+XcVeyntguKYiUZfuYsQAVb3M0urLb4e6GkUosL6r3hfbZUwvjKTiG3uNNQ==}
     cpu: [arm64]
     os: [darwin]
 
-  '@oven/bun-darwin-x64@1.4.5':
-    resolution: {integrity: sha512-qkLPMGHZM9NI6CeHTWwVezzmlo6cC4Ta7yUAjYIWXS366qQcOlcp75t2uZyiuVRBMPS0h9qE0tCcvCHGaFqjJg==}
+  '@oven/bun-darwin-x64@1.5.0':
+    resolution: {integrity: sha512-89GflEv5byPV6J6z+Zxu0l6HOxoNp69bY1gDezNp9Cxjb1Oy+ZHf8+9XrOfEdPxgAItKGsQBzaJTGtHdFYEJRg==}
     cpu: [x64]
     os: [darwin]
 
-  '@oven/bun-freebsd-aarch64@1.4.5':
-    resolution: {integrity: sha512-limWGUkd7wNKh9X/KJa4RyPMTdZsI+sqs7KmAWc/zFllRe5BSlN71ZfAVSYDDJMUJUQUvDdAMywH5zYkYrfUzQ==}
+  '@oven/bun-freebsd-aarch64@1.5.0':
+    resolution: {integrity: sha512-ic5i+b1s1pyokBEPNf1YhywJVpRI+guyG1RB38dSNug7qYiOrkoBqu8BUPtKSy87kRr5r3/3450e5gStkO9+MQ==}
     cpu: [arm64]
     os: [freebsd]
 
-  '@oven/bun-freebsd-x64@1.4.5':
-    resolution: {integrity: sha512-LahCo0mJJzscE0PUKO8FXdFiOc2vqt9zhf35gSFAVemeCn88idDWpp/rhNcnEsHWMhf5GMXxGJA5D9deTmzW1g==}
+  '@oven/bun-freebsd-x64@1.5.0':
+    resolution: {integrity: sha512-DsjsiTu4jz3x/34+p95PE/KvK9+QA92aCna0ojzSzhFAudkFT1gGkUyAiL/WuZqLwOnT/CEZq3YHd18w01g0Mw==}
     cpu: [x64]
     os: [freebsd]
 
-  '@oven/bun-linux-aarch64-android@1.4.5':
-    resolution: {integrity: sha512-SI502JpXyu6em6y8E3F48GO3LwjYXSG3DWEOPhf9LXJWjjnPG9OwrWajtM91saa2vAixZ0ErlZa8UzNORcgcyQ==}
+  '@oven/bun-linux-aarch64-android@1.5.0':
+    resolution: {integrity: sha512-tnhkoNPprz7dD40k/1fr9r1Q0M22TxVM6dAveeiGUjN+BSPCAWz3rIpgxjKTdR2LOWWOfo7lght/jlIsj8THYg==}
     cpu: [arm64]
     os: [android]
 
-  '@oven/bun-linux-aarch64-musl@1.4.5':
-    resolution: {integrity: sha512-XCNc+WvvMAdNNb+OWTogpy+N9wm62fkVeEVLb6how0RZhW5LPi6c7BlkeVCuWps7XjEl2saFpHFa20/1E+PAHg==}
+  '@oven/bun-linux-aarch64-musl@1.5.0':
+    resolution: {integrity: sha512-uHMFw7IYa4SdOzGx2VOspHzhfnokhjDzijTBIXmLDLMlhruztINa8fPrglLXcO+NW72EczF1u/Uh6mFKs+tizQ==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@oven/bun-linux-aarch64@1.4.5':
-    resolution: {integrity: sha512-4BXmsSKnjOrlGWqZV4x/oWa7AVoR+B6lCXddMzOAXBIm3t50eslg9wb66gmtW1AamEQ1l1CDvmmruysEhqOWMg==}
+  '@oven/bun-linux-aarch64@1.5.0':
+    resolution: {integrity: sha512-2wuCl4uzDRyEcce91YcO/znzgCJPHNQ4tWp8tA24hreFW0jVlOwochNZ4ikPQ7rLFuh13ZpnWj766m3JcrVYhQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@oven/bun-linux-x64-android@1.4.5':
-    resolution: {integrity: sha512-81X3/qn9v18bHHIHfkGikQ/KztJTJpo6GMuqtwKm/jHMQy+Z8JpjIfxdaYocxeiRwgQhBXlby2HTKPvMyEjsOg==}
+  '@oven/bun-linux-x64-android@1.5.0':
+    resolution: {integrity: sha512-VY/6IIbeheSF+aGDB+8w/MOpnftmtOfKUKQUBmB87U6hK1YG5Cl9YGuAQIvEJlKy2i05rG8B8b3vDrfaf7Txiw==}
     cpu: [x64]
     os: [android]
 
-  '@oven/bun-linux-x64-musl@1.4.5':
-    resolution: {integrity: sha512-10QoW/YfTgnURaGEaHpJCiXjLI2e5iTtfVDaA5JKcyUzaa1cq6cVUY9/Uq5XkYzvtRjHLRe9Oj/lTDIQcxy8HQ==}
+  '@oven/bun-linux-x64-musl@1.5.0':
+    resolution: {integrity: sha512-GMoAjsyAqgmE/8oOvyzs836TnfCbdzm3lH1ydY8W3SfttCw8WyfgrN/NSGep9umWH9wNYsjxHNv/IBXpDgTarA==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@oven/bun-linux-x64@1.4.5':
-    resolution: {integrity: sha512-IWX9BELoGHAUtMonkeSaNaZwXzRk+oDw6Mk+HBFXd3KHYIBNBsIGRupMZPcgNoDbJpLu6gAJjIoIVPZtt1aJ1g==}
+  '@oven/bun-linux-x64@1.5.0':
+    resolution: {integrity: sha512-D42dKQKqEJGGJ7ECSHkF8BV2M/nTP6ZJPr1p1ph3LHo79R4WPicLRDewd9O7yLRnExExNmr033YebWE8INHAPg==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@oven/bun-windows-aarch64@1.4.5':
-    resolution: {integrity: sha512-MiPFZnBNDnBXgr1oONc5pizC4fOLjnIOfNkYdFEnWzLmoFTg86naZIG3SvS7d/GglpQSAnCKMAzSjI/TAckiRw==}
+  '@oven/bun-windows-aarch64@1.5.0':
+    resolution: {integrity: sha512-ggpDqzEelHMQ3oEQXE+oRcOozstKZdDe9UJVZMsvCzZSIVQXSHAfv36xOZfIk9tj2y2nm0wBaiJfCQxgInEQeg==}
     cpu: [arm64]
     os: [win32]
 
-  '@oven/bun-windows-x64@1.4.5':
-    resolution: {integrity: sha512-FNvply651vcE/GHgNWz6mZvhmkwBuu8Hw54oNzA+CQog+HW+542rXQmZqNHRkFxazD9L3xi+iTtvO3engAgJfw==}
+  '@oven/bun-windows-x64@1.5.0':
+    resolution: {integrity: sha512-9iCXtcNoh0fpbjttB6ee1m2nAJ2RNQSWbL4gW9DYW5NQfn61Twx/y3E3Ht5vlyD5eN3DKd5DaNJjkhy/IZ3+Fg==}
     cpu: [x64]
     os: [win32]
 
@@ -5965,8 +5965,8 @@ packages:
   '@types/aws-lambda@8.10.164':
     resolution: {integrity: sha512-XOnrazWcOd6yWPnR7DxqCBPPYciDjHq+NN8LPwwqBCJNXLyPJgKo47fZpJ113+oyAn9Zti0Cf6H4k6yPcE3WFg==}
 
-  '@types/bun@1.4.4':
-    resolution: {integrity: sha512-9wkRDXUXK124pEnAutE6n/l18j+i9GC5IAHK8TmX/2nlySETmky0OU6yL5U8pW1AoKh++AN9auDCr647BfurjQ==}
+  '@types/bun@1.5.0':
+    resolution: {integrity: sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -6743,11 +6743,11 @@ packages:
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
 
-  bun-types@1.4.4:
-    resolution: {integrity: sha512-yjrJh5oGX7mMPKGd19YXyIjmEuj4G4zNC30bs7PM9Az7NQ3ndF3j6hbeRdvJTRQEhJ/FYQwW0a2moweEi2hMxQ==}
+  bun-types@1.5.0:
+    resolution: {integrity: sha512-HRxf3tNMrtEtkN0nxmBQYyMGxXufB67mFDxuDqxjvBsPsl7w1sdegPZbB7m8I57YhK+wMCNQt3yaKI4NFATr6w==}
 
-  bun@1.4.5:
-    resolution: {integrity: sha512-SWOAncfhwiqIyaZ3uyuUD/6o8aWbG8QtU6SChlz4u6U/C89gTZafLDCmbUvyNjx+ccxLLHV+lSsWqE1OBN8bBw==}
+  bun@1.5.0:
+    resolution: {integrity: sha512-fnjFwrqqG0tBFZJQAXa1ePCglq28xIWD/3dSw6yQgvmPhdlV5SCGUza6visx92X6PYy+4wiGOtRBlIwYjx3aGQ==}
     cpu: [arm64, x64]
     os: [darwin, linux, android, freebsd, win32]
     hasBin: true
@@ -7141,8 +7141,8 @@ packages:
     resolution: {integrity: sha512-ZySD7Nf91aLB0RxL4KGrKHBXl7Eds1DAmEdcoVawXnLD7SDhpNgtuII2aAkg7a7QS41jxPSZ17p4VdGnMHk3MQ==}
     engines: {node: '>=0.4.0'}
 
-  deno@2.9.9:
-    resolution: {integrity: sha512-DaHqHMlDlqAdABRy4tYObwexyTq1rucmsxFsElF8ZifEKzoFfE82bP8Usr1EDEM0PK4WlYJe5pRPlfKPDJ/+kw==}
+  deno@2.9.10:
+    resolution: {integrity: sha512-veZiwFnf3Segk/wq2CossWA/u1sB836Wklh4bljjAiV4is4/7hOLs9TWw/AFmLCctGMHa6Daep8AuWb5qwJVfQ==}
     hasBin: true
 
   dequal@2.0.3:
@@ -7853,8 +7853,8 @@ packages:
     resolution: {integrity: sha512-eSmmWE5bZTK2Nou4g0AI3zZ9rswp7GRKoKXS1BLUkvPviOqs4YTN1djQIqrXy9k5gEtdLPy86JjRwsNM9tnDcA==}
     engines: {node: '>=0.10.0'}
 
-  hono@4.13.18:
-    resolution: {integrity: sha512-H9q/E1XizaWstJxUW881dmLxEj+t/TrGGnyxINkm4+sK0qUwsMtFdo2BWI9Vs3cIS19MU6b6iCijoUoEf4f3DA==}
+  hono@4.13.26:
+    resolution: {integrity: sha512-VHFrQfA69ha3J0bpxZ0P0GgoKVv6vMH6kmhYC5jmWfRrDt3z5GspR7UrCSyDAc63reI9VvsfdWvPUXjzNU3xYQ==}
     engines: {node: '>=16.9.0'}
 
   hookable@6.1.2:
@@ -11381,22 +11381,22 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@deno/darwin-arm64@2.9.9':
+  '@deno/darwin-arm64@2.9.10':
     optional: true
 
-  '@deno/darwin-x64@2.9.9':
+  '@deno/darwin-x64@2.9.10':
     optional: true
 
-  '@deno/linux-arm64-glibc@2.9.9':
+  '@deno/linux-arm64-glibc@2.9.10':
     optional: true
 
-  '@deno/linux-x64-glibc@2.9.9':
+  '@deno/linux-x64-glibc@2.9.10':
     optional: true
 
-  '@deno/win32-arm64@2.9.9':
+  '@deno/win32-arm64@2.9.10':
     optional: true
 
-  '@deno/win32-x64@2.9.9':
+  '@deno/win32-x64@2.9.10':
     optional: true
 
   '@dimforge/rapier3d-compat@0.12.0': {}
@@ -11664,9 +11664,9 @@ snapshots:
       protobufjs: 7.6.6
       yargs: 17.7.3
 
-  '@hono/node-server@2.1.7(hono@4.13.18)':
+  '@hono/node-server@2.1.7(hono@4.13.26)':
     dependencies:
-      hono: 4.13.18
+      hono: 4.13.26
 
   '@img/colour@1.1.0': {}
 
@@ -12957,40 +12957,40 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/core': 3.1.1(@opentelemetry/api@1.10.0)
 
-  '@oven/bun-darwin-aarch64@1.4.5':
+  '@oven/bun-darwin-aarch64@1.5.0':
     optional: true
 
-  '@oven/bun-darwin-x64@1.4.5':
+  '@oven/bun-darwin-x64@1.5.0':
     optional: true
 
-  '@oven/bun-freebsd-aarch64@1.4.5':
+  '@oven/bun-freebsd-aarch64@1.5.0':
     optional: true
 
-  '@oven/bun-freebsd-x64@1.4.5':
+  '@oven/bun-freebsd-x64@1.5.0':
     optional: true
 
-  '@oven/bun-linux-aarch64-android@1.4.5':
+  '@oven/bun-linux-aarch64-android@1.5.0':
     optional: true
 
-  '@oven/bun-linux-aarch64-musl@1.4.5':
+  '@oven/bun-linux-aarch64-musl@1.5.0':
     optional: true
 
-  '@oven/bun-linux-aarch64@1.4.5':
+  '@oven/bun-linux-aarch64@1.5.0':
     optional: true
 
-  '@oven/bun-linux-x64-android@1.4.5':
+  '@oven/bun-linux-x64-android@1.5.0':
     optional: true
 
-  '@oven/bun-linux-x64-musl@1.4.5':
+  '@oven/bun-linux-x64-musl@1.5.0':
     optional: true
 
-  '@oven/bun-linux-x64@1.4.5':
+  '@oven/bun-linux-x64@1.5.0':
     optional: true
 
-  '@oven/bun-windows-aarch64@1.4.5':
+  '@oven/bun-windows-aarch64@1.5.0':
     optional: true
 
-  '@oven/bun-windows-x64@1.4.5':
+  '@oven/bun-windows-x64@1.5.0':
     optional: true
 
   '@oxc-parser/binding-android-arm-eabi@0.155.0':
@@ -13693,9 +13693,9 @@ snapshots:
 
   '@types/aws-lambda@8.10.164': {}
 
-  '@types/bun@1.4.4':
+  '@types/bun@1.5.0':
     dependencies:
-      bun-types: 1.4.4
+      bun-types: 1.5.0
 
   '@types/chai@5.2.3':
     dependencies:
@@ -14309,25 +14309,25 @@ snapshots:
       verkit: 0.4.1
       yaml: 2.9.1
 
-  bun-types@1.4.4:
+  bun-types@1.5.0:
     dependencies:
       '@types/node': 26.6.6
       undici-types: 8.12.4
 
-  bun@1.4.5:
+  bun@1.5.0:
     optionalDependencies:
-      '@oven/bun-darwin-aarch64': 1.4.5
-      '@oven/bun-darwin-x64': 1.4.5
-      '@oven/bun-freebsd-aarch64': 1.4.5
-      '@oven/bun-freebsd-x64': 1.4.5
-      '@oven/bun-linux-aarch64': 1.4.5
-      '@oven/bun-linux-aarch64-android': 1.4.5
-      '@oven/bun-linux-aarch64-musl': 1.4.5
-      '@oven/bun-linux-x64': 1.4.5
-      '@oven/bun-linux-x64-android': 1.4.5
-      '@oven/bun-linux-x64-musl': 1.4.5
-      '@oven/bun-windows-aarch64': 1.4.5
-      '@oven/bun-windows-x64': 1.4.5
+      '@oven/bun-darwin-aarch64': 1.5.0
+      '@oven/bun-darwin-x64': 1.5.0
+      '@oven/bun-freebsd-aarch64': 1.5.0
+      '@oven/bun-freebsd-x64': 1.5.0
+      '@oven/bun-linux-aarch64': 1.5.0
+      '@oven/bun-linux-aarch64-android': 1.5.0
+      '@oven/bun-linux-aarch64-musl': 1.5.0
+      '@oven/bun-linux-x64': 1.5.0
+      '@oven/bun-linux-x64-android': 1.5.0
+      '@oven/bun-linux-x64-musl': 1.5.0
+      '@oven/bun-windows-aarch64': 1.5.0
+      '@oven/bun-windows-x64': 1.5.0
 
   bundle-name@4.1.1:
     dependencies:
@@ -14714,14 +14714,14 @@ snapshots:
 
   delayed-stream@1.0.0: {}
 
-  deno@2.9.9:
+  deno@2.9.10:
     optionalDependencies:
-      '@deno/darwin-arm64': 2.9.9
-      '@deno/darwin-x64': 2.9.9
-      '@deno/linux-arm64-glibc': 2.9.9
-      '@deno/linux-x64-glibc': 2.9.9
-      '@deno/win32-arm64': 2.9.9
-      '@deno/win32-x64': 2.9.9
+      '@deno/darwin-arm64': 2.9.10
+      '@deno/darwin-x64': 2.9.10
+      '@deno/linux-arm64-glibc': 2.9.10
+      '@deno/linux-x64-glibc': 2.9.10
+      '@deno/win32-arm64': 2.9.10
+      '@deno/win32-x64': 2.9.10
 
   dequal@2.0.3: {}
 
@@ -15487,7 +15487,7 @@ snapshots:
     dependencies:
       parse-passwd: 1.0.0
 
-  hono@4.13.18: {}
+  hono@4.13.26: {}
 
   hookable@6.1.2: {}
 
