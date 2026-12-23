@@ -53,6 +53,7 @@ catalogs:
     "@zugferd/xsd-validator": ^0.1.2
     "@zugferd/xsd-validator-wasm32-wasip1": ^0.1.2
 
+minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - miniflare@5.20260730.0-alpha || 5.20261110.2-beta
   - wrangler@4.118.0 || 4.161.0
