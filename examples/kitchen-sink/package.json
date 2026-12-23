@@ -29,7 +29,7 @@
     "@opentelemetry/resources": "^3.1.1",
     "@opentelemetry/sdk-node": "^0.301.1",
     "@opentelemetry/semantic-conventions": "^1.45.0",
-    "hono": "^4.13.18",
+    "hono": "^4.13.26",
     "node-zugferd": "workspace:*"
   },
   "devDependencies": {
