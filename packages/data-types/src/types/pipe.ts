@@ -24,8 +24,7 @@ export type PipeActionAsync<
 	| BaseTransformationAsync<TInput, TOutput, TIssue>;
 
 export type PipeItem<TInput, TOutput, TIssue extends BaseIssue<unknown>> =
-	| BaseSchema<TInput, TOutput, TIssue>
-	| PipeAction<TInput, TOutput, TIssue>;
+	BaseSchema<TInput, TOutput, TIssue> | PipeAction<TInput, TOutput, TIssue>;
 
 export type PipeItemAsync<TInput, TOutput, TIssue extends BaseIssue<unknown>> =
 	| BaseSchemaAsync<TInput, TOutput, TIssue>

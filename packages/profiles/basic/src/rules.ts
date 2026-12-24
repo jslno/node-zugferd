@@ -8,11 +8,7 @@ import type {
 type Ctx = ZugferdProfileRulesContext;
 type Cardinality = "atLeast" | "exactly";
 type SellerKind =
-	| "standard"
-	| "vatOrRep"
-	| "reverseCharge"
-	| "intraCommunity"
-	| "notSubject";
+	"standard" | "vatOrRep" | "reverseCharge" | "intraCommunity" | "notSubject";
 type RateKind = "positive" | "zero" | "nonNegative" | "absent";
 type SumKind = "byRate" | "category";
 

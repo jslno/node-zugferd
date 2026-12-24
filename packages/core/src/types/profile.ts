@@ -1,4 +1,4 @@
-import type { XMLBuilder } from "xmlbuilder2/lib/interfaces";
+import type { XMLBuilder } from "xmlbuilder2";
 import type { BuildHelper } from "../build-helper";
 import type { BaseIssue, BaseSchema, BaseSchemaAsync } from "../data-types";
 import type { ZugferdOptions } from "./options";
@@ -14,10 +14,7 @@ type SchemaOutput<
 	: NonNullable<S["~types"]>["output"];
 
 type ExtensionSchemaType =
-	| "INVOICE"
-	| "ORDER"
-	| "ORDER_RESPONSE"
-	| "ORDER_CHANGE";
+	"INVOICE" | "ORDER" | "ORDER_RESPONSE" | "ORDER_CHANGE";
 type ExtensionSchema = {
 	type: ExtensionSchemaType | ExtensionSchemaType[];
 	conformanceLevel:
@@ -33,11 +30,7 @@ type ExtensionSchema = {
 };
 
 export type DataRelationship =
-	| "Alternative"
-	| "Source"
-	| "Data"
-	| "Supplement"
-	| "Unspecified";
+	"Alternative" | "Source" | "Data" | "Supplement" | "Unspecified";
 
 export type ZugferdRuleId = `BR-${string}` | `CII-SR-${string}`;
 

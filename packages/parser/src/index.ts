@@ -6,11 +6,11 @@ import type {
 } from "@node-zugferd/core";
 import { checkHybridRules, NODE_ZUGFERD_VERSION } from "@node-zugferd/core";
 import { PDFDocument } from "pdf-lib";
-import { convert, create } from "xmlbuilder2";
 import type {
 	XMLSerializedAsObject,
 	XMLSerializedAsObjectArray,
-} from "xmlbuilder2/lib/interfaces";
+} from "xmlbuilder2";
+import { convert, create } from "xmlbuilder2";
 import { getAttachments, getMetadata } from "./helper";
 import type { ParserOutput } from "./output";
 import { isPdfA3Conformant as documentIsPdfA3 } from "./pdfa";

@@ -195,9 +195,13 @@ function parseValidatorResult(
 	opts: MustangOptions,
 	output: string,
 ) {
-	const out = (
-		convert(output.trim(), { format: "object" }) as Record<string, any>
-	)?.validation;
+	let out: Record<string, any> | undefined;
+	try {
+		out = (convert(output.trim(), { format: "object" }) as Record<string, any>)
+			?.validation;
+	} catch {
+		out = undefined;
+	}
 
 	if (!out) {
 		throw ZugferdError.from(

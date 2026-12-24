@@ -230,7 +230,7 @@ function Footer({
 						href={previous.url}
 						className="flex flex-row items-start gap-2 border px-4 py-2.5 rounded-xl bg-fd-card hover:bg-fd-muted transition-colors"
 					>
-						{previous.icon ? (
+						{!!previous.icon ? (
 							<div className="-ms-1.5 [&_svg]:size-4 mt-1">{previous.icon}</div>
 						) : null}
 						<div className="flex flex-col">
@@ -251,7 +251,7 @@ function Footer({
 						href={next.url}
 						className="flex flex-row items-start gap-2 border px-4 py-2.5 rounded-xl bg-fd-card hover:bg-fd-muted transition-colors"
 					>
-						{next.icon ? (
+						{!!next.icon ? (
 							<div className="-ms-1.5 [&_svg]:size-4 mt-1">{next.icon}</div>
 						) : null}
 						<div className="flex flex-col">

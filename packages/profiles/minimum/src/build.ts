@@ -1,7 +1,7 @@
 import type { ZugferdProfileBuildContext } from "@node-zugferd/core";
 import type { InferOutput } from "@node-zugferd/data-types";
 import type { ProfileData } from "@node-zugferd/utils";
-import type { XMLBuilder } from "xmlbuilder2/lib/interfaces";
+import type { XMLBuilder } from "xmlbuilder2";
 import type { schema } from "./schema";
 
 type Data = ProfileData<InferOutput<typeof schema>>;

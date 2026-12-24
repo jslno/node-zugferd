@@ -147,11 +147,7 @@ function GenerateVisual() {
 }
 
 type ValidationStatus =
-	| "pending"
-	| "running"
-	| "success"
-	| "failed"
-	| "skipped";
+	"pending" | "running" | "success" | "failed" | "skipped";
 
 const VALIDATIONS = [
 	{

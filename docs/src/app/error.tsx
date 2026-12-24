@@ -11,7 +11,22 @@ import { SearchToggle } from "@/layouts/docs";
 import { gitConfig } from "@/lib/shared";
 import { HomeBackground } from "./(home)/background";
 
-export default function Error({ error, unstable_retry }: ErrorInfo) {
+export default function ErrorPage({ error, retry }: ErrorInfo) {
+	const statusCode =
+		typeof error === "object" &&
+		error !== null &&
+		"statusCode" in error &&
+		(typeof error.statusCode === "string" ||
+			typeof error.statusCode === "number")
+			? String(error.statusCode)
+			: "500";
+	const message =
+		error instanceof Error
+			? error.message
+			: typeof error === "string"
+				? error
+				: "An unknown error occurred.";
+
 	return (
 		<>
 			<div className="h-14 px-4 gap-x-4 flex items-center justify-between">
@@ -49,17 +64,15 @@ export default function Error({ error, unstable_retry }: ErrorInfo) {
 				<div className="flex flex-col gap-12 relative pb-14">
 					<div className="flex flex-col items-center gap-4">
 						<span className="text-2xl text-teal-500 font-medium italic">
-							{(error as any).statusCode ?? "500"}
+							{statusCode}
 						</span>
 						<h2 className="text-6xl font-pixel-square font-bold">
 							Something went wrong
 						</h2>
-						<p className="text-xl text-red-500 dark:text-red-400">
-							{error.message ?? "An unknown error occurred."}
-						</p>
+						<p className="text-xl text-red-500 dark:text-red-400">{message}</p>
 					</div>
 					<Button
-						onClick={() => unstable_retry()}
+						onClick={() => retry()}
 						variant="secondary"
 						className="self-center"
 					>

@@ -32,11 +32,7 @@ export type TraffiqxProvider = {
 } & Record<string, any>;
 
 export type TraffiqxStatus =
-	| "inProcess"
-	| "sent"
-	| "error"
-	| "deleted"
-	| "userAction";
+	"inProcess" | "sent" | "error" | "deleted" | "userAction";
 
 export type TraffiqxDocumentStatus = {
 	status: TraffiqxStatus;
