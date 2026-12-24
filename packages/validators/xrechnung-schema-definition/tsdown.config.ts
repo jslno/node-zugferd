@@ -13,6 +13,10 @@ export default defineConfig({
 			id: "virtual:node-zugferd/xrechnung-schemas",
 			dir: join(import.meta.dirname, "schemas"),
 		}),
+		schemaSourcesPlugin({
+			id: "virtual:node-zugferd/xsd-schemas",
+			dir: join(import.meta.dirname, "../xsd/schemas"),
+		}),
 	],
 	copy: [
 		{

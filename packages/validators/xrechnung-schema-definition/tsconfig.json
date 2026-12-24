@@ -4,6 +4,9 @@
   "references": [
     {
       "path": "../../core/tsconfig.json"
+    },
+    {
+      "path": "../xsd/tsconfig.json"
     }
   ]
 }
