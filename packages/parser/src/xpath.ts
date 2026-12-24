@@ -1,8 +1,8 @@
-import { convert } from "xmlbuilder2";
 import type {
 	XMLSerializedAsObject,
 	XMLSerializedAsObjectArray,
-} from "xmlbuilder2/lib/interfaces";
+} from "xmlbuilder2";
+import { convert } from "xmlbuilder2";
 
 type XPathPredicate =
 	| {

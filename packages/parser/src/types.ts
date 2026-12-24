@@ -3,7 +3,7 @@ import type { PDFDocument } from "pdf-lib";
 import type {
 	XMLSerializedAsObject,
 	XMLSerializedAsObjectArray,
-} from "xmlbuilder2/lib/interfaces";
+} from "xmlbuilder2";
 import type { createXPath } from "./xpath";
 
 interface BaseContext {

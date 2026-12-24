@@ -32,7 +32,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 	const page = getSourcePage("docs", params.slug);
 	if (!page) notFound();
 
-	const MDX = page.data.body;
+	const { body: MDX, toc } = await page.data.load();
 	const markdownUrl = getPageMarkdownUrl(page).url;
 
 	const gitPath = `docs/content/docs/${getContentPath(page)}`;
@@ -45,12 +45,11 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
 
 	return (
 		<DocsPage
-			toc={page.data.toc}
+			toc={toc}
 			editOnGithub={{
 				path: gitPath,
 			}}
 			lastEditedAt={lastEditedAt ?? undefined}
-			full={page.data.full}
 		>
 			<FeedbackText onSendAction={onBlockFeedbackAction}>
 				<div className="flex w-full flex-col gap-6">

@@ -21,8 +21,7 @@ import { deepmerge } from "./utils";
 import "./internal-plugins/create";
 
 type InferPlugins<Opts extends ZugferdOptions> =
-	| CreatePlugin<Opts>
-	| (Opts["plugins"] extends Array<infer P> ? P : never);
+	CreatePlugin<Opts> | (Opts["plugins"] extends Array<infer P> ? P : never);
 
 type InstanceActions<Plugin> = Plugin extends { actions?: infer Actions }
 	? Actions extends (...args: any[]) => infer Result

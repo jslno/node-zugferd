@@ -1,7 +1,7 @@
-import { apiReference } from "collections/dynamic";
-import { docs, examples } from "collections/server";
 import type { Folder, Root } from "fumadocs-core/page-tree";
 import { llms as createLlms, loader } from "fumadocs-core/source";
+import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
+import { defineDocs } from "fumadocs-mdx/macro";
 import { icons as lucideIcons } from "lucide-react";
 import { createElement } from "react";
 import {
@@ -15,6 +15,45 @@ import {
 	examplesContentRoute,
 	examplesImageRoute,
 } from "./shared";
+
+const postprocess = {
+	includeProcessedMarkdown: {
+		output: "string" as const,
+	},
+};
+
+const docs = defineDocs({
+	dir: "content/docs",
+	docs: {
+		schema: pageSchema,
+		postprocess,
+	},
+	meta: {
+		schema: metaSchema,
+	},
+});
+
+const examples = defineDocs({
+	dir: "content/examples",
+	docs: {
+		schema: pageSchema,
+		postprocess,
+	},
+	meta: {
+		schema: metaSchema,
+	},
+});
+
+const apiReference = defineDocs({
+	dir: "content/api-reference",
+	docs: {
+		schema: pageSchema,
+		postprocess,
+	},
+	meta: {
+		schema: metaSchema,
+	},
+});
 
 const icon = (icon: string | undefined) => {
 	if (!icon) return;

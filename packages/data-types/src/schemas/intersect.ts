@@ -24,8 +24,7 @@ import { joinExpects } from "../utils/join-expects";
 import { getStandardProps } from "../utils/standard-props";
 
 type MergeDataset =
-	| { value: unknown; issue?: undefined }
-	| { value?: undefined; issue: true };
+	{ value: unknown; issue?: undefined } | { value?: undefined; issue: true };
 
 function merge(a: unknown, b: unknown): MergeDataset {
 	if (typeof a === typeof b) {

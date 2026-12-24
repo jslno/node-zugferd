@@ -10,7 +10,13 @@
       "tailwindDirectives": true
     }
   },
-  "assist": { "actions": { "source": { "organizeImports": "on" } } },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
@@ -81,6 +87,17 @@
                 "deniedGlobals": {
                   "Buffer": "Buffer is deprecated. Use `Uint8Array` instead."
                 }
+              }
+            },
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["xmlbuilder2/lib/**"],
+                    "message": "Import from 'xmlbuilder2' instead of internal modules."
+                  }
+                ]
               }
             }
           }

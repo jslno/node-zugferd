@@ -22,59 +22,64 @@ allowBuilds:
 blockExoticSubdeps: true
 
 overrides:
-  yuku-analyzer: ^0.19.0
+  yuku-analyzer: npm:yuku@^0.19.0
   easy-template-x>lodash.get: npm:lodash@^4.18.1
   easy-template-x-angular-expressions>lodash.get: npm:lodash@^4.18.1
   "@react-hook/intersection-observer@3.1.2>intersection-observer": "-"
-  rimraf>glob: npm:tinyglobby@^0.2.17
-  fetch-blob>node-domexception: "-"
+  glob: npm:tinyglobby@^0.2.17
+  node-domexception: "-"
 
 catalog:
-  tsdown: ^0.23.5
+  tsdown: ^0.23.12
   typescript: ^6.0.3
-  xmlbuilder2: ^4.0.3
+  xmlbuilder2: ^5.1.4
   pdf-lib: ^1.17.1
   zod: ^4.6.7
-  tsx: ^4.23.15
-  "@types/node": ^26.6.6
+  tsx: ^4.23.16
+  "@types/node": ^26.6.12
   "@standard-schema/spec": latest
-  octokit: ^5.0.5
+  octokit: ^5.0.7
 
 catalogs:
   biome:
-    "@biomejs/biome": ^2.6.5
+    "@biomejs/biome": ^2.6.12
     "@biomejs/js-api": ^6.1.0
-    "@biomejs/wasm-nodejs": ^2.6.5
+    "@biomejs/wasm-nodejs": ^2.6.12
   vitest:
-    "@vitest/coverage-istanbul": ^5.1.0
-    "@vitest/ui": ^5.1.0
-    vitest: ^5.1.0
+    "@vitest/coverage-istanbul": ^5.1.2
+    "@vitest/ui": ^5.1.2
+    vitest: ^5.1.2
   xsd-validator:
     "@zugferd/xsd-validator": ^0.1.2
     "@zugferd/xsd-validator-wasm32-wasip1": ^0.1.2
 
 minimumReleaseAge: 1440
+minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
-  - miniflare@5.20260730.0-alpha || 5.20261110.2-beta
-  - wrangler@4.118.0 || 4.161.0
-  - tsx@4.23.8
   - "@node-zugferd/*"
-  - "@zugferd/xsd-validator-darwin-arm64@0.1.0 || 0.1.1 || 0.1.2"
-  - "@zugferd/xsd-validator-darwin-x64@0.1.0 || 0.1.1 || 0.1.2"
-  - "@zugferd/xsd-validator-linux-arm64-gnu@0.1.0 || 0.1.1 || 0.1.2"
-  - "@zugferd/xsd-validator-linux-x64-gnu@0.1.0 || 0.1.1 || 0.1.2"
-  - "@zugferd/xsd-validator-win32-arm64-msvc@0.1.0 || 0.1.1 || 0.1.2"
-  - "@zugferd/xsd-validator-win32-x64-msvc@0.1.0 || 0.1.1 || 0.1.2"
-  - "@zugferd/xsd-validator@0.1.0 || 0.1.1 || 0.1.2"
-  - "@zugferd/xsd-validator-wasm32-wasip1@0.1.1 || 0.1.2"
-  - "@better-auth/core@1.7.25"
-  - "@better-auth/drizzle-adapter@1.7.25"
-  - "@better-auth/kysely-adapter@1.7.25"
-  - "@better-auth/memory-adapter@1.7.25"
-  - "@better-auth/mongo-adapter@1.7.25"
-  - "@better-auth/prisma-adapter@1.7.25"
-  - "@better-auth/telemetry@1.7.25"
-  - better-auth@1.7.25
+  - "@rolldown/binding-android-arm-eabi@1.6.0"
+  - "@rolldown/binding-android-arm64@1.6.0"
+  - "@rolldown/binding-darwin-arm64@1.6.0"
+  - "@rolldown/binding-darwin-x64@1.6.0"
+  - "@rolldown/binding-freebsd-x64@1.6.0"
+  - "@rolldown/binding-linux-arm-gnueabihf@1.6.0"
+  - "@rolldown/binding-linux-arm64-gnu@1.6.0"
+  - "@rolldown/binding-linux-arm64-musl@1.6.0"
+  - "@rolldown/binding-linux-ppc64-gnu@1.6.0"
+  - "@rolldown/binding-linux-s390x-gnu@1.6.0"
+  - "@rolldown/binding-linux-x64-gnu@1.6.0"
+  - "@rolldown/binding-linux-x64-musl@1.6.0"
+  - "@rolldown/binding-openharmony-arm64@1.6.0"
+  - "@rolldown/binding-wasm32-wasi@1.6.0"
+  - "@rolldown/binding-win32-arm64-msvc@1.6.0"
+  - "@rolldown/binding-win32-x64-msvc@1.6.0"
+  - "@fumadocs/base-ui@17.0.5"
+  - "@fumadocs/cli@1.11.1"
+  - "fumadocs-core@17.0.5"
+  - "fumadocs-ui@17.0.5"
+  - "knip@6.58.0"
+  - "rolldown@1.6.0"
+  - "tsdown@0.23.12"
 
 trustPolicy: no-downgrade
 

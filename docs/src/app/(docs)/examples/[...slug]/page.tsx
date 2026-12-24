@@ -24,12 +24,12 @@ import {
 	source,
 } from "@/lib/source";
 
-export default async function Page(props: PageProps<"/examples/[[...slug]]">) {
+export default async function Page(props: PageProps<"/examples/[...slug]">) {
 	const params = await props.params;
 	const page = getSourcePage("examples", params.slug);
 	if (!page) notFound();
 
-	const MDX = page.data.body;
+	const { body: MDX, toc } = await page.data.load();
 	const markdownUrl = getPageMarkdownUrl(page).url;
 
 	const gitPath = `docs/content/examples/${getContentPath(page)}`;
@@ -42,12 +42,11 @@ export default async function Page(props: PageProps<"/examples/[[...slug]]">) {
 
 	return (
 		<DocsPage
-			toc={page.data.toc}
+			toc={toc}
 			editOnGithub={{
 				path: gitPath,
 			}}
 			lastEditedAt={lastEditedAt ?? undefined}
-			full={page.data.full}
 		>
 			<div className="flex w-full flex-col gap-6">
 				<div className="flex flex-col gap-2.5">
@@ -82,7 +81,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata(
-	props: PageProps<"/docs/[[...slug]]">,
+	props: PageProps<"/examples/[...slug]">,
 ): Promise<Metadata> {
 	const params = await props.params;
 	const page = getSourcePage("examples", params.slug);

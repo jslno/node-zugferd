@@ -186,7 +186,10 @@ async function Release({
 			acc.set(current.author.id, current.author);
 		}
 		return acc;
-	}, new Map<number, NonNullable<Release["commits"][number]["author"]>>());
+	}, new Map<
+		NonNullable<Release["commits"][number]["author"]>["id"],
+		NonNullable<Release["commits"][number]["author"]>
+	>());
 
 	const badges = (
 		<>

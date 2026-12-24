@@ -61,6 +61,4 @@ export interface FailureDataset<Issue extends BaseIssue<unknown>> {
 }
 
 export type OutputDataset<Value, Issue extends BaseIssue<unknown>> =
-	| SuccessDataset<Value>
-	| PartialDataset<Value, Issue>
-	| FailureDataset<Issue>;
+	SuccessDataset<Value> | PartialDataset<Value, Issue> | FailureDataset<Issue>;

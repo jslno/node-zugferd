@@ -1,3 +1,4 @@
+import { replaceSource } from "fumadocs-core/mdx-plugins/stringifier";
 import type { Root } from "mdast";
 import type { MdxJsxFlowElement } from "mdast-util-mdx";
 import type { Transformer } from "unified";
@@ -40,7 +41,7 @@ function stringifyCodelistItem(item: CodelistItem): string {
 export function remarkCodelistTable(
 	codelists: Record<string, CodelistItem[]>,
 ): Transformer<Root, Root> {
-	return (tree) => {
+	return (tree, file) => {
 		visit(tree, "mdxJsxFlowElement", (node: MdxJsxFlowElement) => {
 			if (node.name !== "CodelistTable") return;
 
@@ -57,6 +58,12 @@ export function remarkCodelistTable(
 					content: stringifyCodelistItem(item),
 				})),
 			};
+			replaceSource(
+				file,
+				node,
+				`\`\`\`json\n${JSON.stringify(items, null, 2)}\n\`\`\``,
+				"markdown",
+			);
 		});
 	};
 }

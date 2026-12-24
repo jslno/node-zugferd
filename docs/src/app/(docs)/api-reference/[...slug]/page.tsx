@@ -33,7 +33,7 @@ export default async function Page(
 	);
 	if (!page) notFound();
 
-	const MDX = (await page.data.load()).body;
+	const { body: MDX, toc } = await page.data.load();
 	const markdownUrl = getPageMarkdownUrl(page).url;
 
 	const gitPath = `docs/content/api-reference/${getContentPath(page)}`;
@@ -46,12 +46,11 @@ export default async function Page(
 
 	return (
 		<DocsPage
-			toc={page.data.toc}
+			toc={toc}
 			editOnGithub={{
 				path: gitPath,
 			}}
 			lastEditedAt={lastEditedAt ?? undefined}
-			full={page.data.full}
 		>
 			<div className="flex w-full flex-col gap-6">
 				<div className="flex flex-col gap-2.5">
@@ -86,7 +85,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata(
-	props: PageProps<"/docs/[...slug]">,
+	props: PageProps<"/api-reference/[...slug]">,
 ): Promise<Metadata> {
 	const params = await props.params;
 	const page = getSourcePage(
